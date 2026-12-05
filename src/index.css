@@ -1,23 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #15803D;
-  --color-primary-deep: #12372A;
-  --color-secondary: #22C55E;
-  --color-accent: #A16207;
-  --color-gold: #C9932E;
-  --color-background: #F6F4EC;
-  --color-surface: #FCFBF7;
-  --color-sage: #EBF3EC;
-  --color-foreground: #12372A;
-  --color-muted-foreground: #475569;
-  --color-border: #D4E2D4;
+  --obsidian: #07140f;
+  --forest-deep: #0c2219;
+  --forest-mid: #12372a;
+  --emerald-core: #15803d;
+  --emerald-glow: #34d399;
+  --harvest-gold: #d4a13e;
+  --harvest-amber: #a16207;
+  --parchment: #f6f4ec;
+  --ivory: #fcfbf7;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: "Plus Jakarta Sans", "Noto Sans Myanmar", system-ui, sans-serif;
+    background-color: #07140f;
+    color: #f6f4ec;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html[lang="my"] {
@@ -25,14 +26,13 @@
   }
 
   html[lang="my"] body {
-    line-height: 1.78;
-    letter-spacing: 0.005em;
+    line-height: 1.75;
     overflow-wrap: break-word;
     word-break: normal;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .font-editorial {
@@ -41,18 +41,33 @@
 
   html[lang="my"] .font-editorial {
     font-family: "Noto Sans Myanmar", "Newsreader", Georgia, serif;
-    line-height: 1.38;
+    line-height: 1.32;
   }
 }
 
-.botanical-dots {
-  background-image: radial-gradient(circle at center, rgba(21, 128, 61, 0.11) 1px, transparent 1px);
+/* Hide horizontal scrollbar on mobile filter chips while keeping smooth touch scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle cinematic film grain for obsidian sections */
+.ambient-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.botanical-dots-dark {
+  background-image: radial-gradient(circle at center, rgba(212, 161, 62, 0.16) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
-.field-grid-pattern {
-  background-image:
-    linear-gradient(to right, rgba(18, 55, 42, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(18, 55, 42, 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
+.radial-fade-mask {
+  mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 38%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 38%, transparent 92%);
 }

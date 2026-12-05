@@ -1,22 +1,21 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import {
+  ArrowDown,
   ArrowRight,
   Check,
-  CheckCircle2,
   Copy,
   Droplets,
   ExternalLink,
-  Leaf,
   Mail,
   MapPin,
   Menu,
+  MessageSquareText,
   Package,
   Phone,
   ShieldCheck,
-  Sparkles,
   Sprout,
   Truck,
   Wheat,
@@ -35,25 +34,26 @@ import {
   WHOLESALE_STEPS,
   type CategoryKey,
 } from './content'
-import { AgriBentoGrid } from './components/BentoGrid'
+import { AmbientFieldCanvas } from './components/AmbientFieldCanvas'
+import { SpotlightCatalog } from './components/SpotlightCatalog'
 import { EditorialFaq } from './components/EditorialFaq'
 import { cn } from './lib/utils'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
-function BrandMark() {
+function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <svg
       viewBox="0 0 40 40"
       fill="none"
-      className="w-10 h-10 shrink-0"
+      className={cn(compact ? 'w-8 h-8' : 'w-9 h-9', 'shrink-0')}
       aria-hidden="true"
     >
-      <rect width="40" height="40" rx="12" fill="#12372A" />
+      <rect width="40" height="40" rx="12" fill="#0F2C20" stroke="#34D399" strokeOpacity="0.35" />
       <path
         d="M12 27.5C12 19.5 18.2 13 27.5 12C27 21 21 27.5 12 27.5Z"
-        fill="#22C55E"
-        fillOpacity="0.22"
+        fill="#34D399"
+        fillOpacity="0.24"
         stroke="#4ADE80"
         strokeWidth="1.8"
         strokeLinejoin="round"
@@ -103,24 +103,63 @@ export default function App() {
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Subtle crisp transform lift on hero — keeps opacity solid so above-the-fold never flashes blank
-        gsap.from('.hero-stagger', {
-          y: 16,
-          duration: 0.55,
-          stagger: 0.07,
-          ease: 'power2.out',
-          clearProps: 'transform',
-        })
-        gsap.from('.hero-photo-frame', {
-          y: 18,
-          scale: 0.985,
-          duration: 0.65,
-          ease: 'power2.out',
+        // Above-the-fold crisp transform lift (keeps solid opacity for zero blank flashes)
+        gsap.from('.hero-lift', {
+          y: 20,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
           clearProps: 'transform',
         })
 
+        // Full-bleed Hero Ken-Burns scroll scrub (Altitude + Pear style)
+        gsap.fromTo(
+          '.hero-bg-media',
+          { scale: 1.09, yPercent: 0 },
+          {
+            scale: 1.0,
+            yPercent: 9,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.8,
+            },
+          }
+        )
+
+        // Monumental watermark horizontal drift on scroll (Ultra + Weblove style)
+        gsap.to('.hero-watermark', {
+          xPercent: -6,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.9,
+          },
+        })
+
+        // Dark studio botanical centerpiece scale scrub (Apple Ultra / Pear focal reveal)
+        gsap.fromTo(
+          '.botanical-stage-img',
+          { scale: 0.93 },
+          {
+            scale: 1.04,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#craft',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.9,
+            },
+          }
+        )
+
+        // Agronomy photo gentle parallax
         gsap.to('.agronomy-parallax', {
-          yPercent: -5,
+          yPercent: -6,
           ease: 'none',
           scrollTrigger: {
             trigger: '#seasons',
@@ -130,13 +169,14 @@ export default function App() {
           },
         })
 
-        ScrollTrigger.batch('.reveal-up', {
+        // Subtle section upward motion without hiding content at opacity 0
+        ScrollTrigger.batch('.cinematic-rise', {
           start: 'top 92%',
           once: true,
           onEnter: (batch) =>
             gsap.from(batch, {
-              y: 22,
-              duration: 0.55,
+              y: 24,
+              duration: 0.6,
               stagger: 0.08,
               ease: 'power2.out',
               clearProps: 'transform',
@@ -159,8 +199,9 @@ export default function App() {
         ? PRODUCT_LINES
         : PRODUCT_LINES.filter((item) => item.category === activeCategory)
 
-    return list.map((item) => ({
+    return list.map((item, idx) => ({
       id: item.id,
+      indexLabel: String(idx + 1).padStart(2, '0'),
       title: t(item.title),
       meta: t(item.meta),
       status: t(item.status),
@@ -217,7 +258,7 @@ export default function App() {
       setCopiedPhone(true)
       window.setTimeout(() => setCopiedPhone(false), 2200)
     } catch {
-      // Fallback ignored in headless environments
+      // ignore in headless mode
     }
   }
 
@@ -227,7 +268,7 @@ export default function App() {
       setCopiedInquiry(true)
       window.setTimeout(() => setCopiedInquiry(false), 2400)
     } catch {
-      // Fallback ignored in headless environments
+      // ignore in headless mode
     }
   }
 
@@ -238,77 +279,49 @@ export default function App() {
   )}&body=${encodeURIComponent(formattedInquiry)}`
 
   return (
-    <div ref={pageRef} className="min-h-screen bg-[#F6F4EC] text-[#12372A] overflow-x-clip">
-      {/* Top Announcement / Hotline Bar */}
-      <div className="bg-[#12372A] text-[#E8F1E9] text-[11px] sm:text-[13px] py-2 px-3 sm:px-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <MapPin className="w-3.5 h-3.5 text-[#EAB308] shrink-0" />
-            <span className="truncate">{t(BUSINESS.address)}</span>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href={BUSINESS.phoneHref}
-              className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#FDE047] transition-colors whitespace-nowrap"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
-              <span>{BUSINESS.phoneDisplay}</span>
-            </a>
-            <a
-              href={BUSINESS.facebookUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 text-[#D4E2D4] hover:text-white transition-colors"
-            >
-              <span>Facebook</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Sticky Editorial Navigation */}
-      <header className="sticky top-0 z-40 bg-[#F6F4EC]/92 backdrop-blur-md border-b border-[#D4E2D4]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-2 sm:gap-4">
-          <a href="#top" className="flex items-center gap-2.5 min-w-0 group focus-visible:outline-none">
-            <BrandMark />
+    <div ref={pageRef} className="min-h-screen bg-[#07140F] text-[#F6F4EC] overflow-x-clip">
+      {/* WHISPER-THIN FLOATING GLASS HEADER (Mobile-First) */}
+      <header className="fixed top-3 inset-x-3 sm:top-4 sm:inset-x-6 z-50 pointer-events-none">
+        <div className="pointer-events-auto max-w-6xl mx-auto h-13 sm:h-15 px-3 sm:px-5 rounded-full bg-[#07140F]/72 backdrop-blur-xl border border-white/14 shadow-[0_14px_40px_-14px_rgba(0,0,0,0.7)] flex items-center justify-between gap-2">
+          <a href="#hero" className="flex items-center gap-2.5 min-w-0 focus-visible:outline-none">
+            <BrandMark compact />
             <div className="leading-tight min-w-0">
-              <p className="font-editorial font-bold text-sm sm:text-lg text-[#12372A] tracking-tight truncate">
+              <p className="font-editorial font-bold text-sm sm:text-base text-white tracking-tight truncate">
                 {lang === 'my' ? BUSINESS.shortNameMy : BUSINESS.shortNameEn}
               </p>
-              <p className="text-[11px] font-medium text-[#475569] hidden sm:block">
-                {lang === 'my' ? 'Agri Business Group' : 'စိုက်ပျိုးရေးလုပ်ငန်းစု'}
+              <p className="text-[10px] tracking-[0.14em] uppercase text-[#9CC5A6] hidden sm:block">
+                Agri Business Group
               </p>
             </div>
           </a>
 
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className="text-sm font-medium text-[#2A493B] hover:text-[#15803D] transition-colors cursor-pointer"
+                className="text-xs xl:text-sm font-medium text-white/78 hover:text-[#F3D185] transition-colors cursor-pointer"
               >
                 {t(item.label)}
               </a>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Instant Burmese / English Switcher */}
             <div
               role="group"
               aria-label="Language switcher"
-              className="inline-flex items-center rounded-full p-0.5 sm:p-1 bg-[#EBF3EC] border border-[#D4E2D4]"
+              className="inline-flex items-center rounded-full p-0.5 bg-white/10 border border-white/14"
             >
               <button
                 type="button"
                 onClick={() => setLang('my')}
                 className={cn(
-                  'px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer',
+                  'px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer',
                   lang === 'my'
-                    ? 'bg-[#12372A] text-white shadow-xs'
-                    : 'text-[#2A493B] hover:text-[#12372A]'
+                    ? 'bg-[#F6F4EC] text-[#07140F]'
+                    : 'text-white/75 hover:text-white'
                 )}
               >
                 မြန်မာ
@@ -317,10 +330,10 @@ export default function App() {
                 type="button"
                 onClick={() => setLang('en')}
                 className={cn(
-                  'px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer',
+                  'px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer',
                   lang === 'en'
-                    ? 'bg-[#12372A] text-white shadow-xs'
-                    : 'text-[#2A493B] hover:text-[#12372A]'
+                    ? 'bg-[#F6F4EC] text-[#07140F]'
+                    : 'text-white/75 hover:text-white'
                 )}
               >
                 EN
@@ -329,10 +342,10 @@ export default function App() {
 
             <a
               href={BUSINESS.phoneHref}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#15803D] hover:bg-[#12372A] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F6F4EC] hover:bg-[#F3D185] text-[#07140F] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
             >
               <Phone className="w-3.5 h-3.5" />
-              <span>{t({ my: 'ဖုန်းဆက်ရန်', en: 'Call Now' })}</span>
+              <span>{BUSINESS.phoneDisplay}</span>
             </a>
 
             <button
@@ -340,160 +353,268 @@ export default function App() {
               aria-label="Toggle menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-xl border border-[#D4E2D4] bg-[#FCFBF7] text-[#12372A] cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-full bg-white/10 border border-white/14 flex items-center justify-center text-white cursor-pointer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Sleek Full-Width Mobile Glass Sheet */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#D4E2D4] bg-[#FCFBF7] px-4 py-4 space-y-2">
+          <div className="pointer-events-auto lg:hidden mt-2 max-w-6xl mx-auto rounded-3xl bg-[#091A13]/96 backdrop-blur-2xl border border-white/14 p-4 shadow-2xl space-y-1.5">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block py-2.5 px-3 rounded-xl text-sm font-medium text-[#12372A] hover:bg-[#EBF3EC]"
+                className="flex items-center justify-between py-3 px-4 rounded-2xl text-sm font-medium text-white/90 hover:bg-white/10"
               >
-                {t(item.label)}
+                <span>{t(item.label)}</span>
+                <ArrowRight className="w-4 h-4 text-[#D4A13E]" />
               </a>
             ))}
-            <a
-              href={BUSINESS.phoneHref}
-              className="mt-2 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#15803D] text-white text-sm font-semibold"
-            >
-              <Phone className="w-4 h-4" />
-              <span>{BUSINESS.phoneDisplay}</span>
-            </a>
+            <div className="pt-2 grid grid-cols-2 gap-2">
+              <a
+                href={BUSINESS.phoneHref}
+                className="inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#F6F4EC] text-[#07140F] text-xs font-bold"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>{BUSINESS.phoneDisplay}</span>
+              </a>
+              <a
+                href={BUSINESS.facebookUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-white/10 text-white text-xs font-semibold border border-white/14"
+              >
+                <span>Facebook</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         )}
       </header>
 
-      <main id="top">
-        {/* HERO SECTION */}
-        <section className="relative pt-10 pb-16 lg:pt-16 lg:pb-24 field-grid-pattern">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              {/* Left Editorial Copy */}
-              <div className="lg:col-span-6 space-y-6">
-                <div className="hero-stagger inline-flex max-w-full items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF3EC] border border-[#15803D]/25 text-xs font-semibold text-[#14532D]">
-                  <Leaf className="w-3.5 h-3.5 text-[#15803D] shrink-0" />
-                  <span className="truncate sm:whitespace-normal">{t(HERO_COPY.eyebrow)}</span>
+      <main>
+        {/* ============================================================ */}
+        {/* ACT I — FULL-BLEED 100SVH CINEMATIC HERO (Ref 3 + Ref 4)     */}
+        {/* ============================================================ */}
+        <section
+          id="hero"
+          className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden bg-[#07140F]"
+        >
+          {/* Full-bleed edge-to-edge sunrise Myanmar paddy field photography */}
+          <div className="absolute inset-0 overflow-hidden">
+            <img
+              src="./images/hero-fields.jpg"
+              alt={t({
+                my: 'မြန်မာ့ရွှေရောင်နံနက်ခင်း စပါးခင်းနှင့် စိုက်ပျိုးမြေမြင်ကွင်း',
+                en: 'Golden-hour sunrise over lush irrigated Myanmar rice paddies',
+              })}
+              className="hero-bg-media w-full h-full object-cover object-center will-change-transform"
+            />
+            {/* Cinematic gradient scrims: top clarity for floating nav, deep forest fade at bottom */}
+            <div className="absolute inset-0 bg-gradient-to-b from-[#07140F]/72 via-[#07140F]/22 to-[#07140F]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#07140F]/82 via-[#07140F]/35 to-transparent" />
+          </div>
+
+          {/* Lightweight 60fps floating golden pollen & morning dew motes */}
+          <AmbientFieldCanvas className="opacity-85" />
+
+          {/* Monumental Architectural Watermark across upper horizon (Ref 1 + Ref 2) */}
+          <div
+            aria-hidden="true"
+            className="hero-watermark pointer-events-none select-none absolute top-[18%] sm:top-[16%] inset-x-0 flex justify-center overflow-hidden"
+          >
+            <span className="font-editorial font-bold uppercase tracking-[-0.04em] text-[15vw] sm:text-[12vw] leading-none text-white/[0.08] whitespace-nowrap">
+              FARMER&apos;S FRIEND
+            </span>
+          </div>
+
+          {/* Lower-Left Anchored Editorial Typography (Mobile-First Safe Padding) */}
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24 sm:pb-14 lg:pb-16">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+              <div className="max-w-2xl space-y-5">
+                <div className="hero-lift inline-flex max-w-full items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/18 text-[11px] sm:text-xs font-semibold tracking-wide text-[#F3D185]">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{t(HERO_COPY.eyebrow)}</span>
                 </div>
 
-                <h1 className="hero-stagger font-editorial text-[34px] sm:text-5xl lg:text-[52px] font-bold text-[#12372A] tracking-tight leading-[1.22]">
-                  <span className="block">{t(HERO_COPY.titleLine1)}</span>
-                  <span className="block">{t(HERO_COPY.titleLine2)}</span>
-                  <span className="block text-[#15803D] mt-1">
-                    {t(HERO_COPY.titleHighlight)}
-                  </span>
+                <h1 className="hero-lift font-editorial font-bold tracking-tight text-white text-[36px] sm:text-[54px] lg:text-[66px] leading-[1.15]">
+                  {lang === 'my' ? (
+                    <>
+                      <span className="block">{HERO_COPY.titleLine1.my}</span>
+                      <span className="block">{HERO_COPY.titleLine2.my}</span>
+                      <span className="block text-[#F3D185] mt-1">{HERO_COPY.titleHighlight.my}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="block">Rooted in trust.</span>
+                      <span className="block">
+                        Built for{' '}
+                        <em className="font-normal italic text-[#F3D185]">stronger harvests.</em>
+                      </span>
+                    </>
+                  )}
                 </h1>
 
-                <p className="hero-stagger text-base sm:text-lg text-[#3B5246] max-w-xl leading-relaxed">
+                <p className="hero-lift text-sm sm:text-base lg:text-lg text-[#D8E7DC] max-w-xl leading-relaxed">
                   {t(HERO_COPY.subtitle)}
                 </p>
 
-                <div className="hero-stagger flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
+                <div className="hero-lift flex flex-col sm:flex-row gap-3 pt-1">
                   <a
                     href={BUSINESS.phoneHref}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#15803D] hover:bg-[#12372A] text-white font-semibold text-sm shadow-[0_12px_24px_-10px_rgba(21,128,61,0.55)] transition-all whitespace-nowrap cursor-pointer"
+                    className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-[#F6F4EC] hover:bg-[#F3D185] text-[#07140F] font-bold text-sm shadow-[0_14px_34px_-10px_rgba(243,209,133,0.45)] transition-all cursor-pointer"
                   >
                     <Phone className="w-4 h-4 shrink-0" />
                     <span>
-                      {t(HERO_COPY.ctaPrimary)} ({BUSINESS.phoneDisplay})
+                      {t(HERO_COPY.ctaPrimary)} — {BUSINESS.phoneDisplay}
                     </span>
                   </a>
                   <a
                     href="#products"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#FCFBF7] hover:bg-[#EBF3EC] text-[#12372A] border border-[#12372A]/20 font-semibold text-sm transition-colors whitespace-nowrap cursor-pointer"
+                    className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/18 backdrop-blur-md text-white border border-white/22 font-semibold text-sm transition-colors cursor-pointer"
                   >
                     <span>{t(HERO_COPY.ctaSecondary)}</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
+                    <ArrowDown className="w-4 h-4 shrink-0" />
                   </a>
-                </div>
-
-                {/* Grounded Trust Strip */}
-                <div className="hero-stagger pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-[#D4E2D4]">
-                  {HERO_COPY.trustPoints.map((pt, i) => (
-                    <div key={i} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-[#15803D] mt-1 shrink-0" />
-                      <div>
-                        <p className="text-sm font-semibold text-[#12372A]">{t(pt.label)}</p>
-                        <p className="text-xs text-[#475569]">{t(pt.detail)}</p>
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
 
-              {/* Right Bespoke Golden-Hour Myanmar Paddy Field Frame */}
-              <div className="lg:col-span-6">
-                <div className="hero-photo-frame relative">
-                  <div className="relative rounded-[28px] overflow-hidden border border-[#12372A]/15 shadow-[0_28px_60px_-24px_rgba(18,55,42,0.35)] bg-[#12372A]">
-                    <img
-                      src="./images/hero-fields.jpg"
-                      alt={t({
-                        my: 'မြန်မာ့စိမ်းလန်းသော စပါးခင်းနှင့် စိုက်ပျိုးမြေမြင်ကွင်း',
-                        en: 'Sunrise over lush irrigated Myanmar rice paddies and fertile farmland',
-                      })}
-                      className="w-full aspect-[16/11] object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#12372A]/75 via-[#12372A]/10 to-transparent" />
-
-                    {/* Editorial Caption Overlay */}
-                    <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
-                      <div className="rounded-2xl bg-[#FCFBF7]/95 backdrop-blur-md p-4 sm:p-5 border border-white/60 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="space-y-1">
-                          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A16207]">
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>{t(HERO_COPY.cardBadge)}</span>
-                          </div>
-                          <p className="text-sm text-[#12372A] font-medium leading-snug max-w-md">
-                            {t(HERO_COPY.cardCaption)}
-                          </p>
-                        </div>
-                        <a
-                          href="#contact"
-                          className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#12372A] hover:bg-[#15803D] text-white text-xs font-semibold transition-colors cursor-pointer"
-                        >
-                          <span>{t({ my: 'စျေးနှုန်းတောင်းရန်', en: 'Get Price List' })}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
+              {/* Right Minimal Live Coordinates & Scroll Cue (Desktop) */}
+              <div className="hero-lift hidden lg:flex flex-col items-end text-right gap-4 shrink-0 pb-1">
+                <div className="rounded-2xl bg-[#0B1E16]/75 backdrop-blur-xl border border-white/14 px-5 py-4 max-w-xs space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4ADE80]">
+                    {t(HERO_COPY.cardBadge)}
+                  </p>
+                  <p className="text-xs text-[#D4E6D9] leading-relaxed">
+                    {t(HERO_COPY.cardCaption)}
+                  </p>
                 </div>
+                <a
+                  href="#craft"
+                  className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.18em] uppercase text-white/60 hover:text-[#F3D185] transition-colors"
+                >
+                  <span>{t({ my: 'အောက်သို့ဆွဲကြည့်ရန်', en: 'Scroll to explore' })}</span>
+                  <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+                </a>
               </div>
             </div>
           </div>
         </section>
 
-        {/* PRODUCT CATALOG — 21st.dev Bento Grid + Interactive Category Filters */}
-        <section id="products" className="py-16 lg:py-24 border-t border-[#D4E2D4]">
+        {/* ============================================================ */}
+        {/* ACT II — DARK STUDIO BOTANICAL SPOTLIGHT (Ref 1 + Ref 4)     */}
+        {/* ============================================================ */}
+        <section
+          id="craft"
+          className="relative py-20 sm:py-28 lg:py-32 bg-[#07140F] ambient-grid-dark overflow-hidden"
+        >
+          {/* Ambient radial golden-emerald studio glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] sm:w-[820px] sm:h-[520px] rounded-full opacity-35 blur-3xl"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(212,161,62,0.34) 0%, rgba(21,128,61,0.22) 48%, transparent 74%)',
+            }}
+          />
+
+          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto space-y-3 mb-10 sm:mb-14 cinematic-rise">
+              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#D4A13E]">
+                {t({
+                  my: 'စစ်မှန်သော အရည်အသွေး  •  မြန်မာ့စိုက်ပျိုးရေးမိတ်ဖက်',
+                  en: 'ENGINEERED FOR FIELD RELIABILITY',
+                })}
+              </p>
+              <h2 className="font-editorial text-3xl sm:text-5xl font-bold text-white leading-tight">
+                {lang === 'my' ? (
+                  <>
+                    စိုက်ခင်းတိုင်းအတွက်{' '}
+                    <span className="text-[#F3D185]">စိတ်ချရသော စံနှုန်း</span>
+                  </>
+                ) : (
+                  <>
+                    Every bag verified.{' '}
+                    <em className="font-normal italic text-[#F3D185]">Every season ready.</em>
+                  </>
+                )}
+              </h2>
+            </div>
+
+            {/* Dramatic Rim-Lit Botanical Studio Centerpiece */}
+            <div className="relative max-w-4xl mx-auto mb-14 sm:mb-20">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute inset-0 flex items-center justify-center"
+              >
+                <span className="font-editorial font-bold uppercase tracking-[-0.04em] text-[20vw] sm:text-[148px] text-white/[0.045] leading-none">
+                  HARVEST
+                </span>
+              </div>
+
+              <div className="relative rounded-[32px] overflow-hidden radial-fade-mask">
+                <img
+                  src="./images/botanical-spotlight.jpg"
+                  alt={t({
+                    my: 'ရွှေရောင်စပါးနှံများနှင့် စိမ်းလန်းသော စပါးရွက်များ',
+                    en: 'Studio spotlight of golden ripe Myanmar paddy panicles and dew-kissed green leaves',
+                  })}
+                  className="botanical-stage-img w-full aspect-[16/10] sm:aspect-[16/9] object-cover will-change-transform"
+                />
+              </div>
+            </div>
+
+            {/* 3 Hairline Editorial Pillars (Apple / Swiss Minimalism) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 border-y border-white/12 divide-y md:divide-y-0 md:divide-x divide-white/12 cinematic-rise">
+              {HERO_COPY.trustPoints.map((pt, i) => (
+                <div key={i} className="py-7 md:py-8 md:px-7 first:md:pl-0 last:md:pr-0 space-y-2">
+                  <span className="font-mono text-xs font-semibold text-[#D4A13E]">
+                    0{i + 1}
+                  </span>
+                  <h3 className="font-editorial text-xl sm:text-2xl font-semibold text-white">
+                    {t(pt.label)}
+                  </h3>
+                  <p className="text-sm text-[#A9C4B3] leading-relaxed">{t(pt.detail)}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================ */}
+        {/* ACT III — INTERACTIVE SPOTLIGHT PRODUCT CATALOG (21st.dev)   */}
+        {/* ============================================================ */}
+        <section id="products" className="relative py-18 sm:py-24 bg-[#091812] border-t border-white/8">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="reveal-up flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div className="cinematic-rise flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 sm:mb-12">
               <div className="max-w-2xl space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A16207]">
+                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#4ADE80]">
                   {t({ my: 'စိုက်ပျိုးရေးသုံး ကုန်ပစ္စည်းကဏ္ဍများ', en: 'AGRICULTURAL INPUT PORTFOLIO' })}
                 </p>
-                <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#12372A]">
+                <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
                   {t({
                     my: 'စိုက်ခင်းအတွက် လိုအပ်သမျှ တစ်နေရာတည်းတွင် စုံလင်စွာ',
-                    en: 'Complete Farm Inputs, Stocked for Every Crop Stage',
+                    en: 'Complete Inputs for Every Crop Stage',
                   })}
                 </h2>
-                <p className="text-[#3B5246] text-base">
+                <p className="text-sm sm:text-base text-[#B0C9BA]">
                   {t({
-                    my: 'ကုန်ပစ္စည်းအမျိုးအစားကို ရွေးချယ်ကြည့်ရှုပြီး ကတ်တစ်ခုချင်းစီကို နှိပ်၍ စျေးနှုန်းတိုက်ရိုက်မေးမြန်းနိုင်ပါသည်။',
-                    en: 'Filter by input category or click any card to pre-fill a direct wholesale or retail inquiry.',
+                    my: 'ကုန်ပစ္စည်းအမျိုးအစား ရွေးချယ်ကြည့်ရှုပြီး ကတ်တစ်ခုချင်းစီကို နှိပ်၍ စျေးနှုန်းတိုက်ရိုက်မေးမြန်းနိုင်ပါသည်။',
+                    en: 'Filter by input category or tap any card to pre-fill a direct wholesale or farm-direct inquiry.',
                   })}
                 </p>
               </div>
 
-              {/* Filter Pills */}
-              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Product categories">
+              {/* Mobile-First Horizontal Scroll-Snap Category Tabs */}
+              <div
+                role="tablist"
+                aria-label="Product categories"
+                className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap pb-1 sm:pb-0"
+              >
                 {PRODUCT_CATEGORIES.map((cat) => {
                   const active = activeCategory === cat.key
                   return (
@@ -504,10 +625,10 @@ export default function App() {
                       type="button"
                       onClick={() => setActiveCategory(cat.key)}
                       className={cn(
-                        'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer border',
+                        'shrink-0 min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer border whitespace-nowrap',
                         active
-                          ? 'bg-[#12372A] text-white border-[#12372A] shadow-xs'
-                          : 'bg-[#FCFBF7] text-[#2A493B] border-[#D4E2D4] hover:border-[#15803D] hover:text-[#15803D]'
+                          ? 'bg-[#F6F4EC] text-[#07140F] border-[#F6F4EC] shadow-md'
+                          : 'bg-white/6 text-[#C6DFCC] border-white/12 hover:border-[#D4A13E]/60 hover:text-white'
                       )}
                     >
                       {t(cat.label)}
@@ -517,198 +638,255 @@ export default function App() {
               </div>
             </div>
 
-            <AgriBentoGrid items={filteredProducts} />
+            <SpotlightCatalog items={filteredProducts} />
           </div>
         </section>
 
-        {/* SEASONAL CROP & AGRONOMY GUIDE */}
-        <section id="seasons" className="py-16 lg:py-24 bg-[#EBF3EC]/65 border-y border-[#D4E2D4]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              {/* Left Agronomy Photo with subtle GSAP ScrollTrigger Parallax */}
-              <div className="lg:col-span-5 reveal-up">
-                <div className="relative rounded-[28px] overflow-hidden border border-[#12372A]/15 shadow-xl bg-[#12372A]">
-                  <img
-                    src="./images/agronomy-care.jpg"
-                    alt={t({
-                      my: 'စိုက်ပျိုးရေးပညာရှင်က စိမ်းလန်းသော စပါးပင်နှင့် နှမ်းပင်များကို စစ်ဆေးနေပုံ',
-                      en: 'Agronomist inspecting healthy dew-covered crops in fertile soil',
-                    })}
-                    className="agronomy-parallax w-full aspect-[4/3.6] object-cover scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#12372A]/70 via-transparent to-transparent" />
-                  <div className="absolute bottom-5 left-5 right-5 text-white">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FDE047]">
-                      {t({ my: 'လက်တွေ့စိုက်ပျိုးရေး အကြံပေးမှု', en: 'PRACTICAL CROP GUIDANCE' })}
-                    </p>
-                    <p className="font-editorial text-lg font-medium mt-1">
-                      {t({
-                        my: 'သီးနှံအမျိုးအစားနှင့် ရာသီအလိုက် မှန်ကန်သော ဆေးနှင့်မြေဩဇာ ရွေးချယ်မှု',
-                        en: 'Right nutrition & protection matched to each Myanmar growing season',
+        {/* ============================================================ */}
+        {/* ACT IV — LIGHT EDITORIAL GALLERY SHIFT (Ref 2 + Ref 4)       */}
+        {/* ============================================================ */}
+        <div className="bg-[#F6F4EC] text-[#12372A]">
+          {/* SEASONAL MYANMAR CROP PROGRAMS */}
+          <section id="seasons" className="py-18 sm:py-24 lg:py-28">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+                {/* Full-Bleed Architectural Agronomy Photograph */}
+                <div className="lg:col-span-5 cinematic-rise">
+                  <div className="relative rounded-[28px] overflow-hidden border border-[#12372A]/12 shadow-[0_28px_60px_-24px_rgba(18,55,42,0.3)] bg-[#12372A]">
+                    <img
+                      src="./images/agronomy-care.jpg"
+                      alt={t({
+                        my: 'စိုက်ပျိုးရေးပညာရှင်က စိမ်းလန်းသော စပါးပင်နှင့် နှမ်းပင်များကို စစ်ဆေးနေပုံ',
+                        en: 'Agronomist inspecting healthy dew-covered crops in fertile soil',
                       })}
-                    </p>
+                      className="agronomy-parallax w-full aspect-[4/3.4] sm:aspect-[4/3.8] object-cover scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#07140F]/82 via-[#07140F]/15 to-transparent" />
+                    <div className="absolute bottom-5 left-5 right-5 text-white">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F3D185]">
+                        {t({ my: 'လက်တွေ့စိုက်ပျိုးရေး အကြံပေးမှု', en: 'FIELD AGRONOMY SUPPORT' })}
+                      </p>
+                      <p className="font-editorial text-lg font-medium mt-1 leading-snug">
+                        {t({
+                          my: 'သီးနှံအမျိုးအစားနှင့် ရာသီအလိုက် မှန်ကန်သော ဆေးနှင့်မြေဩဇာ ရွေးချယ်မှု',
+                          en: 'Right nutrition & protection matched to every Myanmar growing season',
+                        })}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Right Interactive Seasonal Guide */}
-              <div className="lg:col-span-7 space-y-6 reveal-up">
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A16207]">
-                    {t({ my: 'မြန်မာ့ရာသီအလိုက် စိုက်ပျိုးရေးအစီအစဉ်', en: 'SEASONAL CROP PROGRAMS' })}
-                  </p>
-                  <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#12372A]">
-                    {t({
-                      my: 'ရာသီအလိုက် အထွက်တိုးစေမည့် တွဲဖက်အသုံးပြုပုံများ',
-                      en: 'Tailored Input Programs for Myanmar Seasons',
-                    })}
-                  </h2>
-                </div>
+                {/* Interactive Seasonal Guide */}
+                <div className="lg:col-span-7 space-y-6 cinematic-rise">
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A16207]">
+                      {t({ my: 'မြန်မာ့ရာသီအလိုက် စိုက်ပျိုးရေးအစီအစဉ်', en: 'SEASONAL CROP PROGRAMS' })}
+                    </p>
+                    <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#12372A] leading-tight">
+                      {t({
+                        my: 'ရာသီအလိုက် အထွက်တိုးစေမည့် တွဲဖက်အသုံးပြုပုံများ',
+                        en: 'Tailored Programs for Myanmar Growing Seasons',
+                      })}
+                    </h2>
+                  </div>
 
-                {/* Season Selector Tabs */}
-                <div className="flex flex-wrap gap-2.5" role="tablist" aria-label="Myanmar crop seasons">
-                  {SEASON_PROGRAMS.map((prog) => {
-                    const active = prog.id === activeSeason
-                    return (
-                      <button
-                        key={prog.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setActiveSeason(prog.id)}
-                        className={cn(
-                          'px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer border',
-                          active
-                            ? 'bg-[#15803D] text-white border-[#15803D] shadow-sm'
-                            : 'bg-[#FCFBF7] text-[#12372A] border-[#D4E2D4] hover:border-[#15803D]'
-                        )}
-                      >
-                        <span>{t(prog.tab)}</span>
-                        <span
+                  {/* Mobile-Friendly Swipeable Season Tabs */}
+                  <div
+                    role="tablist"
+                    aria-label="Myanmar crop seasons"
+                    className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap"
+                  >
+                    {SEASON_PROGRAMS.map((prog) => {
+                      const active = prog.id === activeSeason
+                      return (
+                        <button
+                          key={prog.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setActiveSeason(prog.id)}
                           className={cn(
-                            'ml-2 text-xs font-normal',
-                            active ? 'text-[#DCFCE7]' : 'text-[#475569]'
+                            'shrink-0 min-h-[44px] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer border whitespace-nowrap',
+                            active
+                              ? 'bg-[#12372A] text-white border-[#12372A] shadow-sm'
+                              : 'bg-[#FCFBF7] text-[#12372A] border-[#D4E2D4] hover:border-[#15803D]'
                           )}
                         >
-                          ({t(prog.window)})
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-
-                {/* Active Season Card */}
-                <div className="rounded-2xl bg-[#FCFBF7] border border-[#D4E2D4] p-6 sm:p-8 shadow-xs space-y-5">
-                  <div className="space-y-2">
-                    <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-[#A16207]/12 text-[#854D0E]">
-                      {t(currentSeason.window)}
-                    </span>
-                    <h3 className="font-editorial text-2xl font-semibold text-[#12372A]">
-                      {t(currentSeason.headline)}
-                    </h3>
-                    <p className="text-[15px] text-[#3B5246] leading-relaxed">
-                      {t(currentSeason.summary)}
-                    </p>
+                          <span>{t(prog.tab)}</span>
+                          <span
+                            className={cn(
+                              'ml-1.5 text-[11px] font-normal',
+                              active ? 'text-[#C6DFCC]' : 'text-[#475569]'
+                            )}
+                          >
+                            ({t(prog.window)})
+                          </span>
+                        </button>
+                      )
+                    })}
                   </div>
 
-                  <ul className="space-y-3 pt-2">
-                    {currentSeason.checklist.map((step, i) => (
-                      <li key={i} className="flex items-start gap-3">
-                        <span className="w-6 h-6 rounded-full bg-[#15803D]/12 text-[#15803D] flex items-center justify-center shrink-0 mt-0.5">
-                          <Check className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="text-sm sm:text-[15px] text-[#12372A] font-medium">
-                          {t(step)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="pt-3 flex flex-wrap items-center gap-4">
-                    <a
-                      href={BUSINESS.phoneHref}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#12372A] hover:bg-[#15803D] text-white text-sm font-semibold transition-colors cursor-pointer"
-                    >
-                      <Phone className="w-4 h-4" />
-                      <span>
-                        {t({
-                          my: 'သီးနှံအလိုက် အကြံဉာဏ်တောင်းရန်',
-                          en: 'Ask for Crop Recommendation',
-                        })}
+                  <div className="rounded-[24px] bg-[#FCFBF7] border border-[#D4E2D4] p-5 sm:p-8 shadow-xs space-y-5">
+                    <div className="space-y-2">
+                      <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-[#A16207]/12 text-[#854D0E]">
+                        {t(currentSeason.window)}
                       </span>
-                    </a>
-                    <span className="text-xs text-[#475569]">
-                      {t({ my: 'ဖုန်း / Viber:', en: 'Direct Hotline:' })} {BUSINESS.phoneDisplay}
-                    </span>
+                      <h3 className="font-editorial text-xl sm:text-2xl font-semibold text-[#12372A]">
+                        {t(currentSeason.headline)}
+                      </h3>
+                      <p className="text-sm sm:text-[15px] text-[#3B5246] leading-relaxed">
+                        {t(currentSeason.summary)}
+                      </p>
+                    </div>
+
+                    <ul className="space-y-3 pt-1">
+                      {currentSeason.checklist.map((step, i) => (
+                        <li key={i} className="flex items-start gap-3">
+                          <span className="w-6 h-6 rounded-full bg-[#15803D]/12 text-[#15803D] flex items-center justify-center shrink-0 mt-0.5">
+                            <Check className="w-3.5 h-3.5" />
+                          </span>
+                          <span className="text-sm sm:text-[15px] text-[#12372A] font-medium">
+                            {t(step)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="pt-2 flex flex-wrap items-center gap-4">
+                      <a
+                        href={BUSINESS.phoneHref}
+                        className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#12372A] hover:bg-[#15803D] text-white text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        <Phone className="w-4 h-4" />
+                        <span>
+                          {t({
+                            my: 'သီးနှံအလိုက် အကြံဉာဏ်တောင်းရန်',
+                            en: 'Ask for Crop Advice',
+                          })}
+                        </span>
+                      </a>
+                      <span className="text-xs font-medium text-[#475569]">
+                        Viber / Hotline: {BUSINESS.phoneDisplay}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* WHOLESALE & NATIONWIDE DISTRIBUTION (Deep Heritage Forest Contrast Band) */}
-        <section id="distribution" className="py-16 lg:py-24 bg-[#12372A] text-[#F6F4EC]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* EDITORIAL INK-FLOOD FAQ (21st.dev kedhareswer/slit-type-faq) */}
+          <section id="faq" className="py-16 sm:py-24 border-t border-[#D4E2D4]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 cinematic-rise">
+              <EditorialFaq
+                items={FAQ_ITEMS.map((item) => ({
+                  id: item.id,
+                  question: t(item.question),
+                  answer: t(item.answer),
+                  tag: t(item.tag),
+                }))}
+                eyebrow={t({ my: 'သိလိုသည်များ', en: 'FREQUENTLY ASKED QUESTIONS' })}
+                heading={t({
+                  my: 'မှာယူခြင်းနှင့် ပို့ဆောင်ရေးဆိုင်ရာ မေးခွန်းများ',
+                  en: 'Orders, Pricing & Nationwide Delivery',
+                })}
+                intro={t({
+                  my: 'လက်ကားစျေးနှုန်း၊ ကားဂိတ်ပို့ဆောင်ရေးနှင့် သီးနှံအကြံပြုချက်များအတွက် အောက်ပါမေးခွန်းများတွင် ရှာဖွေနိုင်ပါသည်။',
+                  en: 'Search answers about wholesale agro-dealer pricing, regional highway cargo, and stock guarantees.',
+                })}
+                searchPlaceholder={t({ my: 'မေးခွန်းရှာရန်...', en: 'Search questions...' })}
+                emptyLabel={t({
+                  my: 'ကိုက်ညီသော မေးခွန်းမရှိသေးပါ။ 09 408 888 900 သို့ တိုက်ရိုက်မေးမြန်းနိုင်ပါသည်။',
+                  en: 'No matching questions found. Call 09 408 888 900 directly.',
+                })}
+                contactPrompt={t({
+                  my: 'အခြားသိလိုသည့် ကုန်ပစ္စည်း သို့မဟုတ် နေ့စဉ်ပေါက်စျေး ရှိပါသလား။',
+                  en: 'Need a specific fertilizer brand or live daily quote?',
+                })}
+                contactLabel={t({
+                  my: 'အောက်ပါ အော်ဒါပုံစံမှတစ်ဆင့် မေးမြန်းပါ →',
+                  en: 'Jump to direct inquiry desk →',
+                })}
+                contactHref="#contact"
+              />
+            </div>
+          </section>
+        </div>
+
+        {/* ============================================================ */}
+        {/* ACT V — DARK WHOLESALE SHOWCASE & BOLD FINALE (Ref 2)        */}
+        {/* ============================================================ */}
+        <section id="distribution" className="relative py-20 sm:py-28 bg-[#07140F] text-[#F6F4EC] overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 right-0 w-[460px] h-[460px] rounded-full opacity-25 blur-3xl"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(212,161,62,0.45) 0%, rgba(21,128,61,0.18) 55%, transparent 75%)',
+            }}
+          />
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              <div className="lg:col-span-7 space-y-8 reveal-up">
+              <div className="lg:col-span-7 space-y-8 cinematic-rise">
                 <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#EAB308]">
+                  <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#D4A13E]">
                     {t({ my: 'လက်ကားကိုယ်စားလှယ်နှင့် နယ်ပို့ဆောင်ရေး', en: 'WHOLESALE & NATIONWIDE DISPATCH' })}
                   </p>
-                  <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-white">
+                  <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
                     {t({
                       my: 'ရန်ကုန်မှ တစ်နိုင်ငံလုံးသို့ မြန်ဆန်စိတ်ချစွာ ဖြန့်ဖြူးပေးနေသည်',
-                      en: 'Streamlined Wholesale Dispatch from Yangon to Every Township',
+                      en: 'Yangon Dispatch to Every Township in Myanmar',
                     })}
                   </h2>
-                  <p className="text-[#D4E2D4] text-base max-w-2xl leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#B8CFC0] max-w-2xl leading-relaxed">
                     {t({
                       my: 'နယ်မြို့စိုက်ပျိုးရေးဆေးဆိုင်များနှင့် စိုက်ပျိုးရေးလုပ်ငန်းရှင်များအတွက် စာရင်းပေးပို့ရုံဖြင့် စနစ်တကျ ထုပ်ပိုးပြီး သက်ဆိုင်ရာကားဂိတ်အရောက် အမြန်ဆုံး စီစဉ်ပေးပါသည်။',
-                      en: 'Built for agro-dealers and commercial growers: send one stock list, confirm transparent rates, and get consolidated cargo-gate dispatch from Yangon.',
+                      en: 'Built for agro-dealers and commercial growers: send one stock list, confirm live rates, and get consolidated highway cargo-gate dispatch from Yangon.',
                     })}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {WHOLESALE_STEPS.map((st) => (
                     <div
                       key={st.step}
-                      className="rounded-2xl bg-white/6 border border-white/12 p-5 space-y-3 hover:bg-white/10 transition-colors"
+                      className="rounded-2xl bg-[#0D2119] border border-white/10 p-5 space-y-3 hover:border-[#D4A13E]/40 transition-colors"
                     >
-                      <span className="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[#C9932E] text-[#12372A]">
+                      <span className="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[#D4A13E] text-[#07140F]">
                         {st.step}
                       </span>
                       <h3 className="font-editorial text-lg font-semibold text-white leading-snug">
                         {t(st.title)}
                       </h3>
-                      <p className="text-sm text-[#D4E2D4] leading-relaxed">{t(st.desc)}</p>
+                      <p className="text-xs sm:text-sm text-[#A9C4B3] leading-relaxed">
+                        {t(st.desc)}
+                      </p>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-6 pt-2 text-sm text-[#D4E2D4]">
+                <div className="flex flex-wrap items-center gap-5 text-xs sm:text-sm text-[#C6DFCC]">
                   <span className="inline-flex items-center gap-2">
                     <Truck className="w-4 h-4 text-[#4ADE80]" />
-                    {t({ my: 'အဝေးပြေးကားဂိတ်အရောက် ပို့ဆောင်', en: 'Highway Cargo Terminal Drop-off' })}
+                    {t({ my: 'အဝေးပြေးကားဂိတ်အရောက် ပို့ဆောင်', en: 'Highway Cargo Gate Drop-off' })}
                   </span>
                   <span className="inline-flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#EAB308]" />
-                    {t({ my: 'စနစ်တကျ ထုပ်ပိုးစစ်ဆေးပြီးမှ ပေးပို့', en: 'Checked & Sealed Bulk Packing' })}
+                    <Package className="w-4 h-4 text-[#D4A13E]" />
+                    {t({ my: 'စနစ်တကျ ထုပ်ပိုးစစ်ဆေးပြီးမှ ပေးပို့', en: 'Verified & Sealed Packing' })}
                   </span>
                 </div>
               </div>
 
-              {/* Right Harvest Showcase Image */}
-              <div className="lg:col-span-5 reveal-up">
-                <div className="rounded-[28px] overflow-hidden border border-white/15 shadow-2xl">
+              <div className="lg:col-span-5 cinematic-rise">
+                <div className="rounded-[28px] overflow-hidden border border-white/14 shadow-2xl">
                   <img
                     src="./images/supply-harvest.jpg"
                     alt={t({
                       my: 'စပါး၊ ပဲမျိုးစုံနှင့် စိုက်ပျိုးရေးမျိုးစေ့ထွက်ကုန်များ',
                       en: 'Golden Myanmar paddy grains, pulses, and healthy seedlings on weathered teak wood',
                     })}
-                    className="w-full aspect-[4/3.6] object-cover"
+                    className="w-full aspect-[4/3.4] object-cover"
                   />
                 </div>
               </div>
@@ -716,81 +894,63 @@ export default function App() {
           </div>
         </section>
 
-        {/* FAQ SECTION — 21st.dev Slit-Type Editorial Accordion */}
-        <section id="faq" className="py-16 lg:py-24">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-up">
-            <EditorialFaq
-              items={FAQ_ITEMS.map((item) => ({
-                id: item.id,
-                question: t(item.question),
-                answer: t(item.answer),
-                tag: t(item.tag),
-              }))}
-              eyebrow={t({ my: 'သိလိုသည်များ', en: 'FREQUENTLY ASKED QUESTIONS' })}
-              heading={t({
-                my: 'မှာယူခြင်းနှင့် ပို့ဆောင်ရေးဆိုင်ရာ အမေးများသောမေးခွန်းများ',
-                en: 'Orders, Pricing & Nationwide Delivery',
-              })}
-              intro={t({
-                my: 'လက်ကားစျေးနှုန်း၊ ကားဂိတ်ပို့ဆောင်ရေးနှင့် သီးနှံအကြံပြုချက်များအတွက် အောက်ပါမေးခွန်းများတွင် ရှာဖွေကြည့်ရှုနိုင်ပါသည်။',
-                en: 'Search answers about wholesale agro-dealer pricing, regional cargo shipping, and genuine stock guarantees.',
-              })}
-              searchPlaceholder={t({ my: 'မေးခွန်းရှာရန်...', en: 'Search questions...' })}
-              emptyLabel={t({
-                my: 'ရှာဖွေထားသော စကားလုံးနှင့် ကိုက်ညီသော မေးခွန်းမရှိသေးပါ။ ဖုန်းဖြင့် တိုက်ရိုက်မေးမြန်းနိုင်ပါသည်။',
-                en: 'No matching questions found. Call our desk directly for immediate help.',
-              })}
-              contactPrompt={t({
-                my: 'အခြားသိလိုသည့် ကုန်ပစ္စည်း သို့မဟုတ် နေ့စဉ်ပေါက်စျေး ရှိပါသလား။',
-                en: 'Need a specific fertilizer brand or live daily quote?',
-              })}
-              contactLabel={t({
-                my: 'အောက်ပါ ဆက်သွယ်ရန်ပုံစံမှတစ်ဆင့် မေးမြန်းပါ →',
-                en: 'Jump to direct inquiry desk →',
-              })}
-              contactHref="#contact"
-            />
-          </div>
-        </section>
+        {/* BOLD FINALE CONTACT & VIBER/EMAIL ORDER CONCIERGE */}
+        <section
+          id="contact"
+          className="relative py-20 sm:py-28 bg-gradient-to-b from-[#07140F] via-[#0B2219] to-[#07140F] border-t border-white/10 overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full opacity-28 blur-3xl"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(212,161,62,0.45) 0%, rgba(21,128,61,0.28) 52%, transparent 75%)',
+            }}
+          />
 
-        {/* DIRECT CONTACT & INTERACTIVE ORDER COMPOSER */}
-        <section id="contact" className="py-16 lg:py-24 bg-[#EBF3EC]/70 border-t border-[#D4E2D4]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-              {/* Direct Verified Contact Cards */}
-              <div className="lg:col-span-5 space-y-6 reveal-up">
+              {/* Left Bold Finale & Verified Contacts */}
+              <div className="lg:col-span-5 space-y-6 cinematic-rise">
                 <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A16207]">
+                  <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#F3D185]">
                     {t({ my: 'တိုက်ရိုက်ဆက်သွယ် မှာယူရန်', en: 'DIRECT ORDER & DEALER DESK' })}
                   </p>
-                  <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#12372A]">
-                    {t({
-                      my: 'တောင်သူမိတ်ဆွေနှင့် ယနေ့ပဲ ဆက်သွယ်လိုက်ပါ',
-                      en: "Connect with Farmer's Friend Today",
-                    })}
+                  <h2 className="font-editorial text-3xl sm:text-5xl font-bold text-white leading-[1.15]">
+                    {lang === 'my' ? (
+                      <>
+                        သီးနှံအထွက်တိုးဖို့{' '}
+                        <span className="text-[#F3D185]">ယနေ့ပဲ ဆက်သွယ်လိုက်ပါ</span>
+                      </>
+                    ) : (
+                      <>
+                        Let&apos;s grow your{' '}
+                        <em className="font-normal italic text-[#F3D185]">best season yet.</em>
+                      </>
+                    )}
                   </h2>
-                  <p className="text-[#3B5246] text-base leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#B8CFC0] leading-relaxed">
                     {t({
-                      my: 'လက်လီဝယ်ယူမှု၊ နယ်မြို့လက်ကားကိုယ်စားလှယ် ချိတ်ဆက်မှုနှင့် သီးနှံဆိုင်ရာ တိုင်ပင်ဆွေးနွေးမှုများအတွက် အောက်ပါလိပ်စာနှင့် ဖုန်းနံပါတ်သို့ တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။',
-                      en: 'Reach our Yangon distribution desk directly for retail purchases, agro-dealer wholesale rates, or crop input recommendations.',
+                      my: 'လက်လီဝယ်ယူမှု၊ နယ်မြို့လက်ကားကိုယ်စားလှယ် ချိတ်ဆက်မှုနှင့် သီးနှံဆိုင်ရာ တိုင်ပင်ဆွေးနွေးမှုများအတွက် တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။',
+                      en: 'Reach our Yangon hub directly for retail purchases, agro-dealer wholesale rates, or seasonal crop recommendations.',
                     })}
                   </p>
                 </div>
 
-                <div className="space-y-3.5">
-                  {/* Phone / Viber Card */}
-                  <div className="rounded-2xl bg-[#FCFBF7] border border-[#D4E2D4] p-5 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                      <div className="w-11 h-11 rounded-xl bg-[#15803D] text-white flex items-center justify-center shrink-0">
+                <div className="space-y-3">
+                  {/* Direct Phone Card */}
+                  <div className="rounded-2xl bg-[#0D2119]/90 border border-white/12 p-4 sm:p-5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-xl bg-[#D4A13E] text-[#07140F] flex items-center justify-center shrink-0">
                         <Phone className="w-5 h-5" />
                       </div>
-                      <div>
-                        <p className="text-xs font-semibold text-[#475569]">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold text-[#9CC5A6]">
                           {t({ my: 'ဖုန်း / Viber အော်ဒါလိုင်း', en: 'Phone / Viber Hotline' })}
                         </p>
                         <a
                           href={BUSINESS.phoneHref}
-                          className="text-lg font-bold text-[#12372A] hover:text-[#15803D]"
+                          className="text-lg font-bold text-white hover:text-[#F3D185] block truncate"
                         >
                           {BUSINESS.phoneDisplay}
                         </a>
@@ -799,11 +959,11 @@ export default function App() {
                     <button
                       type="button"
                       onClick={copyPhone}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EBF3EC] hover:bg-[#D4E2D4] text-xs font-semibold text-[#12372A] transition-colors cursor-pointer"
+                      className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/18 text-xs font-semibold text-white transition-colors cursor-pointer shrink-0"
                     >
                       {copiedPhone ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-[#15803D]" />
+                          <Check className="w-3.5 h-3.5 text-[#4ADE80]" />
                           <span>{t({ my: 'ကူးပြီး', en: 'Copied' })}</span>
                         </>
                       ) : (
@@ -818,100 +978,97 @@ export default function App() {
                   {/* Email Card */}
                   <a
                     href={`mailto:${BUSINESS.email}`}
-                    className="rounded-2xl bg-[#FCFBF7] border border-[#D4E2D4] hover:border-[#15803D]/50 p-5 flex items-center gap-4 transition-colors cursor-pointer"
+                    className="rounded-2xl bg-[#0D2119]/90 border border-white/12 hover:border-[#D4A13E]/50 p-4 sm:p-5 flex items-center gap-3.5 transition-colors cursor-pointer"
                   >
-                    <div className="w-11 h-11 rounded-xl bg-[#EBF3EC] text-[#15803D] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-white/8 text-[#4ADE80] flex items-center justify-center shrink-0">
                       <Mail className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#475569]">
-                        {t({ my: 'အီးမေးလ် (B2B / စျေးနှုန်းတောင်းရန်)', en: 'Email (B2B & Quotations)' })}
+                      <p className="text-[11px] font-semibold text-[#9CC5A6]">
+                        {t({ my: 'အီးမေးလ် (B2B / စျေးနှုန်းတောင်းရန်)', en: 'Email (B2B & Quotes)' })}
                       </p>
-                      <p className="text-sm sm:text-base font-semibold text-[#12372A] truncate">
+                      <p className="text-sm sm:text-base font-semibold text-white truncate">
                         {BUSINESS.email}
                       </p>
                     </div>
                   </a>
 
                   {/* Address Card */}
-                  <div className="rounded-2xl bg-[#FCFBF7] border border-[#D4E2D4] p-5 flex items-center gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-[#A16207]/12 text-[#A16207] flex items-center justify-center shrink-0">
+                  <div className="rounded-2xl bg-[#0D2119]/90 border border-white/12 p-4 sm:p-5 flex items-center gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-white/8 text-[#F3D185] flex items-center justify-center shrink-0">
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-[#475569]">
-                        {t({ my: 'ရန်ကုန်ရုံးနှင့် ဖြန့်ဖြူးရေးလိပ်စာ', en: 'Yangon Distribution Address' })}
+                      <p className="text-[11px] font-semibold text-[#9CC5A6]">
+                        {t({ my: 'ရန်ကုန် ဖြန့်ဖြူးရေးလိပ်စာ', en: 'Yangon Distribution Hub' })}
                       </p>
-                      <p className="text-sm sm:text-base font-semibold text-[#12372A]">
+                      <p className="text-sm sm:text-base font-semibold text-white">
                         {t(BUSINESS.address)}
                       </p>
                     </div>
                   </div>
 
-                  {/* Official Facebook Page Link */}
+                  {/* Official Facebook Page */}
                   <a
                     href={BUSINESS.facebookUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-2xl bg-[#12372A] hover:bg-[#15803D] text-white p-5 flex items-center justify-between gap-4 transition-colors cursor-pointer"
+                    className="rounded-2xl bg-[#F6F4EC] hover:bg-[#F3D185] text-[#07140F] p-4 sm:p-5 flex items-center justify-between gap-4 transition-colors cursor-pointer"
                   >
                     <div>
-                      <p className="text-xs text-[#D4E2D4]">
+                      <p className="text-[11px] font-semibold text-[#3B5246]">
                         {t({ my: 'တရားဝင် Facebook စာမျက်နှာ', en: 'Official Facebook Page' })}
                       </p>
-                      <p className="text-sm sm:text-base font-semibold mt-0.5">
-                        {BUSINESS.nameEn}
-                      </p>
+                      <p className="text-sm sm:text-base font-bold mt-0.5">{BUSINESS.nameEn}</p>
                     </div>
-                    <ExternalLink className="w-5 h-5 text-[#EAB308] shrink-0" />
+                    <ExternalLink className="w-5 h-5 shrink-0" />
                   </a>
                 </div>
               </div>
 
-              {/* Interactive Quick Inquiry / Viber & Email Composer */}
-              <div className="lg:col-span-7 reveal-up">
-                <div className="rounded-[26px] bg-[#FCFBF7] border border-[#D4E2D4] p-6 sm:p-8 shadow-sm space-y-6">
+              {/* Right Obsidian Glass Interactive Quick Inquiry Composer */}
+              <div className="lg:col-span-7 cinematic-rise">
+                <div className="rounded-[28px] bg-[#0D2119]/92 backdrop-blur-xl border border-white/14 p-5 sm:p-8 shadow-2xl space-y-5">
                   <div className="space-y-1.5">
-                    <h3 className="font-editorial text-2xl font-semibold text-[#12372A]">
+                    <h3 className="font-editorial text-2xl font-semibold text-white">
                       {t({
                         my: 'အမြန်စျေးနှုန်းမေးမြန်းရန် စာစီပုံစံ',
                         en: 'Quick Price & Stock Inquiry Composer',
                       })}
                     </h3>
-                    <p className="text-sm text-[#475569]">
+                    <p className="text-xs sm:text-sm text-[#A9C4B3]">
                       {t({
-                        my: 'အောက်ပါအချက်များကို ရွေးချယ်ပြီး Viber/SMS ပို့ရန် စာသားကူးယူနိုင်သလို အီးမေးလ်ဖြင့် တိုက်ရိုက်ပေးပို့နိုင်ပါသည်။',
-                        en: 'Select your order type and product line below to copy a ready-to-send Viber/SMS inquiry or open it directly in Email.',
+                        my: 'အောက်ပါအချက်များကို ရွေးချယ်ပြီး Viber/SMS ပို့ရန် စာသားကူးယူနိုင်သလို အီးမေးလ်ဖြင့် တိုက်ရိုက်ပို့နိုင်ပါသည်။',
+                        en: 'Pick your order tier & product line to copy a ready-to-send Viber/SMS message or email directly.',
                       })}
                     </p>
                   </div>
 
-                  {/* Buyer Type Toggle */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-[#9CC5A6]">
                       {t({ my: 'ဝယ်ယူမည့်အမျိုးအစား', en: 'Order Tier' })}
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={() => setBuyerType('dealer')}
                         className={cn(
-                          'py-3 px-4 rounded-xl text-sm font-semibold border transition-all cursor-pointer',
+                          'min-h-[44px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer',
                           buyerType === 'dealer'
-                            ? 'bg-[#12372A] text-white border-[#12372A]'
-                            : 'bg-[#F6F4EC] text-[#12372A] border-[#D4E2D4] hover:border-[#15803D]'
+                            ? 'bg-[#F6F4EC] text-[#07140F] border-[#F6F4EC]'
+                            : 'bg-white/6 text-[#D4E6D9] border-white/12 hover:border-[#D4A13E]/60'
                         )}
                       >
-                        {t({ my: 'လက်ကား / နယ်ဆိုင်', en: 'Wholesale / Agro-Dealer' })}
+                        {t({ my: 'လက်ကား / နယ်ဆိုင်', en: 'Wholesale / Dealer' })}
                       </button>
                       <button
                         type="button"
                         onClick={() => setBuyerType('farmer')}
                         className={cn(
-                          'py-3 px-4 rounded-xl text-sm font-semibold border transition-all cursor-pointer',
+                          'min-h-[44px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer',
                           buyerType === 'farmer'
-                            ? 'bg-[#12372A] text-white border-[#12372A]'
-                            : 'bg-[#F6F4EC] text-[#12372A] border-[#D4E2D4] hover:border-[#15803D]'
+                            ? 'bg-[#F6F4EC] text-[#07140F] border-[#F6F4EC]'
+                            : 'bg-white/6 text-[#D4E6D9] border-white/12 hover:border-[#D4A13E]/60'
                         )}
                       >
                         {t({ my: 'တောင်သူ / လက်လီ', en: 'Farmer / Retail' })}
@@ -923,7 +1080,7 @@ export default function App() {
                     <div className="space-y-2">
                       <label
                         htmlFor="product-select"
-                        className="text-xs font-semibold uppercase tracking-wider text-[#475569]"
+                        className="text-[11px] font-semibold uppercase tracking-wider text-[#9CC5A6]"
                       >
                         {t({ my: 'ကုန်ပစ္စည်းအမျိုးအစား', en: 'Product Line' })}
                       </label>
@@ -931,10 +1088,10 @@ export default function App() {
                         id="product-select"
                         value={selectedInterest}
                         onChange={(e) => setSelectedInterest(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EC] border border-[#D4E2D4] text-sm text-[#12372A] focus:outline-none focus:ring-2 focus:ring-[#15803D]"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#07140F] border border-white/15 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#D4A13E]"
                       >
                         {PRODUCT_LINES.map((p) => (
-                          <option key={p.id} value={p.id}>
+                          <option key={p.id} value={p.id} className="bg-[#07140F] text-white">
                             {t(p.title)}
                           </option>
                         ))}
@@ -944,9 +1101,9 @@ export default function App() {
                     <div className="space-y-2">
                       <label
                         htmlFor="township-input"
-                        className="text-xs font-semibold uppercase tracking-wider text-[#475569]"
+                        className="text-[11px] font-semibold uppercase tracking-wider text-[#9CC5A6]"
                       >
-                        {t({ my: 'မြို့နယ် / ပို့ဆောင်မည့်ဒေသ', en: 'Township / Delivery Region' })}
+                        {t({ my: 'မြို့နယ် / ပို့ဆောင်မည့်ဒေသ', en: 'Township / Region' })}
                       </label>
                       <input
                         id="township-input"
@@ -957,7 +1114,7 @@ export default function App() {
                           my: 'ဥပမာ - ပုသိမ် / ပဲခူး / မန္တလေး',
                           en: 'e.g. Pathein / Bago / Mandalay',
                         })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EC] border border-[#D4E2D4] text-sm text-[#12372A] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#15803D]"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#07140F] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#D4A13E]"
                       />
                     </div>
                   </div>
@@ -965,7 +1122,7 @@ export default function App() {
                   <div className="space-y-2">
                     <label
                       htmlFor="note-input"
-                      className="text-xs font-semibold uppercase tracking-wider text-[#475569]"
+                      className="text-[11px] font-semibold uppercase tracking-wider text-[#9CC5A6]"
                     >
                       {t({
                         my: 'သီးနှံအမျိုးအစား သို့မဟုတ် အရေအတွက် မှတ်ချက်',
@@ -981,16 +1138,15 @@ export default function App() {
                         my: 'ဥပမာ - မိုးစပါး ဧက ၂၀ အတွက် NPK အိတ် ၁၀ အိတ်နှင့် မှိုသတ်ဆေး စျေးနှုန်းသိလိုပါသည်',
                         en: 'e.g. Need quote for 20 bags compound NPK and fungicide for monsoon paddy',
                       })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EC] border border-[#D4E2D4] text-sm text-[#12372A] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#15803D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#07140F] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#D4A13E]"
                     />
                   </div>
 
-                  {/* Live Preview Box */}
-                  <div className="rounded-xl bg-[#EBF3EC]/80 border border-[#D4E2D4] p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#15803D] mb-1.5">
+                  <div className="rounded-xl bg-[#07140F]/85 border border-white/10 p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F3D185] mb-1.5">
                       {t({ my: 'ပေးပို့မည့်စာသား နမူနာ', en: 'Message Preview' })}
                     </p>
-                    <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#12372A] leading-relaxed">
+                    <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#D8E7DC] leading-relaxed">
                       {formattedInquiry}
                     </pre>
                   </div>
@@ -999,14 +1155,14 @@ export default function App() {
                     <button
                       type="button"
                       onClick={copyInquiryMessage}
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#15803D] hover:bg-[#12372A] text-white text-sm font-semibold transition-colors cursor-pointer"
+                      className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#D4A13E] hover:bg-[#F3D185] text-[#07140F] text-sm font-bold transition-colors cursor-pointer"
                     >
                       {copiedInquiry ? (
                         <>
                           <Check className="w-4 h-4" />
                           <span>
                             {t({
-                              my: 'စာသားကူးပြီး — Viber/SMS တွင် ပို့နိုင်ပါပြီ',
+                              my: 'စာသားကူးပြီး — Viber/SMS ပို့နိုင်ပါပြီ',
                               en: 'Copied — Paste into Viber / SMS',
                             })}
                           </span>
@@ -1017,7 +1173,7 @@ export default function App() {
                           <span>
                             {t({
                               my: 'Viber / SMS ပို့ရန် စာသားကူးယူပါ',
-                              en: 'Copy Message for Viber / SMS',
+                              en: 'Copy for Viber / SMS',
                             })}
                           </span>
                         </>
@@ -1026,10 +1182,10 @@ export default function App() {
 
                     <a
                       href={mailtoHref}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#FCFBF7] hover:bg-[#EBF3EC] text-[#12372A] border border-[#12372A]/20 text-sm font-semibold transition-colors cursor-pointer"
+                      className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white/8 hover:bg-white/15 text-white border border-white/15 text-sm font-semibold transition-colors cursor-pointer"
                     >
-                      <Mail className="w-4 h-4 text-[#A16207]" />
-                      <span>{t({ my: 'အီးမေးလ်ဖြင့်ပို့ရန်', en: 'Send via Email' })}</span>
+                      <Mail className="w-4 h-4 text-[#F3D185]" />
+                      <span>{t({ my: 'အီးမေးလ်ဖြင့်ပို့ရန်', en: 'Send Email' })}</span>
                     </a>
                   </div>
                 </div>
@@ -1039,10 +1195,10 @@ export default function App() {
         </section>
       </main>
 
-      {/* EDITORIAL FOOTER */}
-      <footer className="bg-[#12372A] text-[#D4E2D4] border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-white/12">
+      {/* EDITORIAL FOOTER (extra mobile bottom padding to clear sticky dock) */}
+      <footer className="bg-[#050E0A] text-[#9CC5A6] border-t border-white/8 pb-24 md:pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-white/10">
             <div className="space-y-2 max-w-md">
               <div className="flex items-center gap-3">
                 <BrandMark />
@@ -1053,15 +1209,15 @@ export default function App() {
                   <p className="text-xs text-[#9CC5A6]">{t(BUSINESS.businessType)}</p>
                 </div>
               </div>
-              <p className="text-sm text-[#BFD6C5] pt-1">{t(BUSINESS.address)}</p>
+              <p className="text-sm text-[#B8CFC0] pt-1">{t(BUSINESS.address)}</p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-sm">
+            <div className="flex flex-wrap items-center gap-5 text-sm">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className="text-[#D4E2D4] hover:text-white transition-colors"
+                  className="text-[#C6DFCC] hover:text-[#F3D185] transition-colors"
                 >
                   {t(item.label)}
                 </a>
@@ -1069,15 +1225,9 @@ export default function App() {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#9CC5A6]">
-            <p>
-              © {new Date().getFullYear()} {BUSINESS.nameEn}.{' '}
-              {t({
-                my: 'မြန်မာ့စိုက်ပျိုးရေးကဏ္ဍအတွက် ယုံကြည်စိတ်ချရသော မိတ်ဖက်။',
-                en: 'Trusted agricultural input partner across Myanmar.',
-              })}
-            </p>
-            <div className="flex items-center gap-4">
+          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#7FA68B]">
+            <p>© {new Date().getFullYear()} {BUSINESS.nameEn}.</p>
+            <div className="flex flex-wrap items-center gap-3">
               <a href={BUSINESS.phoneHref} className="hover:text-white">
                 {BUSINESS.phoneDisplay}
               </a>
@@ -1089,6 +1239,38 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* STICKY MOBILE-FIRST THUMB-ZONE QUICK ACTION DOCK */}
+      <div
+        aria-label="Quick mobile actions"
+        className="md:hidden fixed bottom-3 inset-x-3 z-50"
+      >
+        <div className="rounded-2xl bg-[#07140F]/92 backdrop-blur-xl border border-white/16 p-1.5 shadow-[0_18px_40px_-8px_rgba(0,0,0,0.85)] grid grid-cols-3 gap-1.5">
+          <a
+            href={BUSINESS.phoneHref}
+            className="min-h-[44px] rounded-xl bg-[#D4A13E] text-[#07140F] flex items-center justify-center gap-1.5 text-xs font-bold"
+          >
+            <Phone className="w-3.5 h-3.5 shrink-0" />
+            <span>{t({ my: 'ဖုန်းဆက်ရန်', en: 'Call Now' })}</span>
+          </a>
+          <a
+            href="#contact"
+            className="min-h-[44px] rounded-xl bg-white/10 text-white flex items-center justify-center gap-1.5 text-xs font-semibold"
+          >
+            <MessageSquareText className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
+            <span>{t({ my: 'စျေးနှုန်းမေး', en: 'Quote' })}</span>
+          </a>
+          <a
+            href={BUSINESS.facebookUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="min-h-[44px] rounded-xl bg-white/10 text-white flex items-center justify-center gap-1.5 text-xs font-semibold"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-[#F3D185] shrink-0" />
+            <span>Facebook</span>
+          </a>
+        </div>
+      </div>
     </div>
   )
 }
