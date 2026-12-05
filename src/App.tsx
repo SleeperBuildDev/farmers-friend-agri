@@ -16,6 +16,10 @@ import {
   type CategoryKey,
 } from './content'
 import { PinnedCinema } from './components/PinnedCinema'
+import {
+  ScrollFrameCanvas,
+  type ScrollFrameCanvasHandle,
+} from './components/ScrollFrameCanvas'
 import { useLang } from './i18n'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -24,10 +28,17 @@ export function App() {
   const { lang, setLang, t } = useLang()
 
   const rootRef = useRef<HTMLDivElement>(null)
-  const heroStageRef = useRef<HTMLElement>(null)
-  const heroImgRef = useRef<HTMLImageElement>(null)
+  const heroTrackRef = useRef<HTMLElement>(null)
+  const heroCanvasWrapRef = useRef<HTMLDivElement>(null)
+  const heroCanvasRef = useRef<ScrollFrameCanvasHandle>(null)
+  const heroPrimaryCopyRef = useRef<HTMLDivElement>(null)
+  const heroFlightCaptionRef = useRef<HTMLDivElement>(null)
+  const heroFlightBarRef = useRef<HTMLDivElement>(null)
+
   const dioramaStageRef = useRef<HTMLDivElement>(null)
-  const dioramaImgRef = useRef<HTMLDivElement>(null)
+  const dioramaWrapRef = useRef<HTMLDivElement>(null)
+  const dioramaCanvasRef = useRef<ScrollFrameCanvasHandle>(null)
+  const dioramaOrbitBarRef = useRef<HTMLDivElement>(null)
 
   const [scrolled, setScrolled] = useState(false)
   const [pastHero, setPastHero] = useState(false)
@@ -73,7 +84,8 @@ export function App() {
     const onScroll = () => {
       const y = window.scrollY
       setScrolled(y > 48)
-      setPastHero(y > window.innerHeight * 0.72)
+      const heroEnd = (heroTrackRef.current?.offsetHeight ?? window.innerHeight) - window.innerHeight * 0.35
+      setPastHero(y > Math.max(window.innerHeight * 0.85, heroEnd))
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -94,7 +106,7 @@ export function App() {
     }
   }, [lang])
 
-  // Rich GSAP scroll choreography + live mouse 3D depth parallax
+  // 60fps GSAP scroll-scrubbed Veo videos (Hero Fly-Through + 3D Diorama Orbit) + mouse depth
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
@@ -112,44 +124,78 @@ export function App() {
           },
         })
 
-        // 2. Hero scroll-driven forward depth glide
-        if (heroImgRef.current && heroStageRef.current) {
-          gsap.fromTo(
-            heroImgRef.current,
-            { scale: 1.03, yPercent: 0 },
-            {
-              scale: 1.15,
-              yPercent: 7,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: heroStageRef.current,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: true,
-              },
+        // 2. Act I — Scroll-scrubbed 80-frame Gemini Veo Sunrise Rice-Field Drone Fly-Through
+        if (heroTrackRef.current) {
+          const heroState = { progress: 0 }
+          gsap.to(heroState, {
+            progress: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroTrackRef.current,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 0.35,
             },
-          )
+            onUpdate: () => {
+              const p = heroState.progress
+              heroCanvasRef.current?.setProgress(p)
+              if (heroFlightBarRef.current) {
+                heroFlightBarRef.current.style.transform = `scaleX(${Math.max(0.06, p)})`
+              }
+              if (heroPrimaryCopyRef.current) {
+                const fadeOut = Math.max(0, Math.min(1, (p - 0.16) / 0.34))
+                heroPrimaryCopyRef.current.style.opacity = String(1 - fadeOut)
+                heroPrimaryCopyRef.current.style.transform = `translate3d(0, ${-fadeOut * 44}px, 0)`
+              }
+              if (heroFlightCaptionRef.current) {
+                const fadeIn = Math.max(0, Math.min(1, (p - 0.52) / 0.24))
+                const fadeEnd = Math.max(0, Math.min(1, (p - 0.88) / 0.12))
+                const vis = fadeIn * (1 - fadeEnd * 0.5)
+                heroFlightCaptionRef.current.style.opacity = String(vis)
+                heroFlightCaptionRef.current.style.transform = `translate3d(0, ${(1 - fadeIn) * 28}px, 0)`
+              }
+            },
+          })
         }
 
-        // 3. Dark Floating 3D Studio Diorama scroll tilt + lift
-        if (dioramaImgRef.current && dioramaStageRef.current) {
-          gsap.fromTo(
-            dioramaImgRef.current,
-            { y: 26, scale: 0.94, rotateX: 6, rotateY: -4 },
-            {
-              y: -18,
-              scale: 1.05,
-              rotateX: -3,
-              rotateY: 3,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: dioramaStageRef.current,
-                start: 'top 85%',
-                end: 'bottom 15%',
-                scrub: 0.8,
-              },
+        // 3. Act II — Scroll-scrubbed 80-frame Gemini Veo 3D Isometric Myanmar Farm Turntable Orbit
+        if (dioramaStageRef.current) {
+          const dioState = { progress: 0 }
+          gsap.to(dioState, {
+            progress: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: dioramaStageRef.current,
+              start: 'top 86%',
+              end: 'bottom 14%',
+              scrub: 0.4,
             },
-          )
+            onUpdate: () => {
+              const p = dioState.progress
+              dioramaCanvasRef.current?.setProgress(p)
+              if (dioramaOrbitBarRef.current) {
+                dioramaOrbitBarRef.current.style.transform = `scaleX(${Math.max(0.08, p)})`
+              }
+            },
+          })
+
+          if (dioramaWrapRef.current) {
+            gsap.fromTo(
+              dioramaWrapRef.current,
+              { y: 20, scale: 0.96 },
+              {
+                y: -14,
+                scale: 1.03,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: dioramaStageRef.current,
+                  start: 'top 88%',
+                  end: 'bottom 12%',
+                  scrub: 0.7,
+                },
+              },
+            )
+          }
         }
 
         // 4. Scrub-illuminated manifesto reading reveal (0.38 -> 1, always readable!)
@@ -189,24 +235,24 @@ export function App() {
         })
       })
 
-      // Desktop cursor-reactive 3D parallax on Hero & Dark Floating Diorama
+      // Desktop live pointer parallax on Hero & 3D Diorama
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        const heroEl = heroStageRef.current
-        const heroImg = heroImgRef.current
+        const heroEl = heroTrackRef.current
+        const heroWrap = heroCanvasWrapRef.current
         const dioEl = dioramaStageRef.current
-        const dioImg = dioramaImgRef.current
+        const dioWrap = dioramaWrapRef.current
 
         const cleanups: (() => void)[] = []
 
-        if (heroEl && heroImg) {
-          const qx = gsap.quickTo(heroImg, 'x', { duration: 0.8, ease: 'power3.out' })
-          const qy = gsap.quickTo(heroImg, 'y', { duration: 0.8, ease: 'power3.out' })
+        if (heroEl && heroWrap) {
+          const qx = gsap.quickTo(heroWrap, 'x', { duration: 0.85, ease: 'power3.out' })
+          const qy = gsap.quickTo(heroWrap, 'y', { duration: 0.85, ease: 'power3.out' })
           const onMove = (e: PointerEvent) => {
             const rect = heroEl.getBoundingClientRect()
             const nx = (e.clientX - rect.left) / rect.width - 0.5
-            const ny = (e.clientY - rect.top) / rect.height - 0.5
-            qx(-nx * 18)
-            qy(-ny * 12)
+            const ny = (e.clientY - rect.top) / window.innerHeight - 0.5
+            qx(-nx * 14)
+            qy(-ny * 9)
           }
           const onLeave = () => {
             qx(0)
@@ -220,15 +266,15 @@ export function App() {
           })
         }
 
-        if (dioEl && dioImg) {
-          const qRx = gsap.quickTo(dioImg, 'rotationX', { duration: 0.65, ease: 'power3.out' })
-          const qRy = gsap.quickTo(dioImg, 'rotationY', { duration: 0.65, ease: 'power3.out' })
+        if (dioEl && dioWrap) {
+          const qRx = gsap.quickTo(dioWrap, 'rotationX', { duration: 0.65, ease: 'power3.out' })
+          const qRy = gsap.quickTo(dioWrap, 'rotationY', { duration: 0.65, ease: 'power3.out' })
           const onMove = (e: PointerEvent) => {
             const rect = dioEl.getBoundingClientRect()
             const nx = (e.clientX - rect.left) / rect.width - 0.5
             const ny = (e.clientY - rect.top) / rect.height - 0.5
-            qRy(nx * 10)
-            qRx(-ny * 8)
+            qRy(nx * 8)
+            qRx(-ny * 6)
           }
           const onLeave = () => {
             qRy(0)
@@ -299,7 +345,7 @@ export function App() {
         className="scroll-hairline fixed left-0 top-0 z-50 h-[2px] w-full origin-left scale-x-0 bg-[#76C436]"
       />
 
-      {/* Whisper-quiet dark frosted glass architectural header (never plain white!) */}
+      {/* Whisper-quiet dark frosted glass architectural header */}
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
           scrolled
@@ -432,78 +478,119 @@ export function App() {
         )}
       </header>
 
-      {/* ACT I — LUMINOUS FULL-BLEED HERO (Unobstructed golden sunrise + sharp architectural type) */}
+      {/* ACT I — SCROLL-SCRUBBED GEMINI VEO HERO FLY-THROUGH (245svh track, sticky 100svh 60fps canvas) */}
       <section
         id="top"
-        ref={heroStageRef}
-        className="relative h-[100svh] min-h-[620px] max-h-[1080px] w-full overflow-hidden bg-[#040D08]"
+        ref={heroTrackRef}
+        className="relative h-[215svh] w-full bg-[#040D08] sm:h-[245svh]"
       >
-        <img
-          ref={heroImgRef}
-          src="./images/hero-fields.jpg"
-          alt={t(BUSINESS.slogan)}
-          className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
-        />
+        <div className="sticky top-0 h-[100svh] min-h-[620px] max-h-[1080px] w-full overflow-hidden bg-[#040D08]">
+          {/* Live 80-frame Gemini Veo Sunrise Rice-Field Drone Fly-Through */}
+          <div
+            ref={heroCanvasWrapRef}
+            className="absolute -inset-3 will-change-transform"
+          >
+            <ScrollFrameCanvas
+              ref={heroCanvasRef}
+              folder="./frames/hero"
+              frameCount={80}
+              fit="cover"
+              eager
+            />
+          </div>
 
-        {/* Whisper-thin sky scrim for top bar readability only */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#040D08]/50 via-[#040D08]/16 to-transparent"
-        />
+          {/* Whisper-thin sky scrim for top bar readability only */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#040D08]/52 via-[#040D08]/18 to-transparent"
+          />
 
-        {/* Localized bottom legibility scrim blending seamlessly into Act II obsidian #040D08 */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#040D08] via-[#040D08]/46 to-transparent"
-        />
+          {/* Localized bottom legibility scrim blending seamlessly into Act II obsidian #040D08 */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#040D08] via-[#040D08]/44 to-transparent"
+          />
 
-        <div className="relative z-10 mx-auto flex h-full max-w-[1380px] flex-col justify-end px-5 pb-10 pt-24 sm:px-8 sm:pb-14 lg:px-12 lg:pb-16">
-          <div className="grid items-end gap-8 lg:grid-cols-12">
-            {/* Lower-left monumental headline & decisive architectural CTA */}
-            <div className="lg:col-span-8">
-              <h1 className="type-display text-[2.2rem] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.32)] sm:text-[3.4rem] lg:text-[4.65rem]">
-                {HERO_COPY.lines.map((line, i) => (
-                  <span key={i} className="block">
-                    {t(line)}
-                  </span>
-                ))}
-              </h1>
+          <div className="relative z-10 mx-auto flex h-full max-w-[1380px] flex-col justify-end px-5 pb-10 pt-24 sm:px-8 sm:pb-14 lg:px-12 lg:pb-16">
+            {/* Opening monumental hero typography & CTA (visible immediately at scrollY=0, glides away during flight) */}
+            <div ref={heroPrimaryCopyRef} className="grid items-end gap-8 will-change-transform lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <h1 className="type-display text-[2.2rem] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.34)] sm:text-[3.4rem] lg:text-[4.65rem]">
+                  {HERO_COPY.lines.map((line, i) => (
+                    <span key={i} className="block">
+                      {t(line)}
+                    </span>
+                  ))}
+                </h1>
 
-              <p className="mt-4 max-w-lg text-[15px] text-white/88 sm:mt-5 sm:text-base">
-                {t(HERO_COPY.lead)}
-              </p>
+                <p className="mt-4 max-w-lg text-[15px] text-white/90 sm:mt-5 sm:text-base">
+                  {t(HERO_COPY.lead)}
+                </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-5 sm:mt-8">
-                <a
-                  href="#contact"
-                  className="inline-flex min-h-[48px] items-center justify-between gap-8 bg-[#146331] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#197A3D]"
-                >
-                  <span>{t(HERO_COPY.primaryCta)}</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0" />
-                </a>
+                <div className="mt-7 flex flex-wrap items-center gap-5 sm:mt-8">
+                  <a
+                    href="#contact"
+                    className="inline-flex min-h-[48px] items-center justify-between gap-8 bg-[#146331] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#197A3D]"
+                  >
+                    <span>{t(HERO_COPY.primaryCta)}</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0" />
+                  </a>
 
-                <a
-                  href="#products"
-                  className="border-b border-white/60 pb-1 text-sm font-medium text-white transition-colors hover:border-[#76C436] hover:text-[#76C436]"
-                >
-                  {t(HERO_COPY.secondaryCta)}
-                </a>
+                  <a
+                    href="#products"
+                    className="border-b border-white/65 pb-1 text-sm font-medium text-white transition-colors hover:border-[#76C436] hover:text-[#76C436]"
+                  >
+                    {t(HERO_COPY.secondaryCta)}
+                  </a>
+                </div>
+              </div>
+
+              <div className="hidden text-right text-sm text-white/82 lg:col-span-4 lg:block">
+                <p className="font-medium text-white">{t(BUSINESS.businessType)}</p>
+                <p className="mt-1 text-white/75">{t(BUSINESS.address)}</p>
+                <p className="mt-2 font-medium text-[#8CE04B]">
+                  {BUSINESS.phoneSecondaryDisplay} / {BUSINESS.phonePrimaryDisplay}
+                </p>
               </div>
             </div>
 
-            {/* Lower-right quiet address & dual hotline note (desktop) */}
-            <div className="hidden text-right text-sm text-white/80 lg:col-span-4 lg:block">
-              <p className="font-medium text-white">{t(BUSINESS.businessType)}</p>
-              <p className="mt-1 text-white/75">{t(BUSINESS.address)}</p>
-              <p className="mt-2 font-medium text-[#8CE04B]">
-                {BUSINESS.phoneSecondaryDisplay} / {BUSINESS.phonePrimaryDisplay}
+            {/* Mid-flight architectural caption that appears smoothly as the drone flies forward */}
+            <div
+              ref={heroFlightCaptionRef}
+              className="pointer-events-none absolute inset-x-5 bottom-24 opacity-0 will-change-transform sm:inset-x-8 sm:bottom-28 lg:inset-x-12 lg:bottom-28"
+            >
+              <p className="text-sm font-medium text-[#8CE04B]">
+                {BUSINESS.companyEn}
               </p>
+              <p className="type-display mt-3 max-w-2xl text-[1.65rem] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)] sm:text-[2.4rem] lg:text-[3rem]">
+                {lang === 'my' ? (
+                  <>
+                    <span className="block">စံပယ်လမ်း၊ ရန်ကုန်မှ</span>
+                    <span className="block">မြန်မာနိုင်ငံအနှံ့ စိုက်ခင်းများဆီသို့</span>
+                  </>
+                ) : (
+                  'Flying straight from Yangon to every harvest across Myanmar.'
+                )}
+              </p>
+            </div>
+
+            {/* Subtle live flight scrubber indicator */}
+            <div className="mt-6 flex items-center justify-between border-t border-white/15 pt-3 text-xs text-white/68 sm:mt-8">
+              <span>
+                {lang === 'my' ? 'အောက်သို့ဆွဲ၍ စိုက်ခင်းထဲ ပျံသန်းကြည့်ပါ' : 'Scroll to fly through'}
+              </span>
+              <div className="h-[2px] w-24 overflow-hidden bg-white/20 sm:w-32">
+                <div
+                  ref={heroFlightBarRef}
+                  className="h-full origin-left scale-x-[0.06] bg-[#76C436]"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ACT II — DARK VOLUMETRIC 3D DIORAMA STUDIO STAGE (#040D08 — zero plain white!) */}
+      {/* ACT II — DARK VOLUMETRIC 3D DIORAMA TURNTABLE STAGE (80-frame Gemini Veo 3D Orbit on Scroll) */}
       <section
         id="overview"
         ref={dioramaStageRef}
@@ -513,7 +600,7 @@ export function App() {
         <div aria-hidden="true" className="ambient-grid pointer-events-none absolute inset-0" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_54%_50%_at_70%_42%,rgba(230,184,60,0.11),rgba(20,99,49,0.10)_42%,transparent_74%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_54%_50%_at_70%_42%,rgba(230,184,60,0.12),rgba(20,99,49,0.10)_42%,transparent_74%)]"
         />
 
         <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
@@ -552,17 +639,30 @@ export function App() {
               </div>
             </div>
 
-            {/* Right 7 cols: dark-lit floating 3D isometric Myanmar farm diorama */}
+            {/* Right 7 cols: Live 80-frame Gemini Veo 3D Isometric Myanmar Farm Orbital Video */}
             <div className="stage-3d order-1 lg:order-2 lg:col-span-7">
               <div
-                ref={dioramaImgRef}
-                className="relative mx-auto w-full max-w-[880px] will-change-transform lg:scale-[1.08]"
+                ref={dioramaWrapRef}
+                className="relative mx-auto w-full max-w-[900px] will-change-transform lg:scale-[1.06]"
               >
-                <img
-                  src="./images/farm-diorama-dark.jpg"
-                  alt={t(DIORAMA_COPY.headlineLine1)}
-                  className="obsidian-feather h-auto w-full object-contain"
-                />
+                <div className="obsidian-feather aspect-video w-full overflow-hidden">
+                  <ScrollFrameCanvas
+                    ref={dioramaCanvasRef}
+                    folder="./frames/diorama"
+                    frameCount={80}
+                    fit="cover"
+                  />
+                </div>
+                {/* Subtle 3D scroll turntable progress hairline */}
+                <div className="mx-auto mt-3 flex max-w-xs items-center justify-between gap-3 text-[11px] text-white/48">
+                  <span>{lang === 'my' ? '3D စိုက်ခင်းပုံစံ လှည့်ကြည့်ရန် ဆွဲပါ' : '3D scroll orbit'}</span>
+                  <div className="h-[2px] flex-1 overflow-hidden bg-white/14">
+                    <div
+                      ref={dioramaOrbitBarRef}
+                      className="h-full origin-left scale-x-[0.08] bg-[#76C436]"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1081,7 +1181,7 @@ export function App() {
         </div>
       </footer>
 
-      {/* Sleek dark frosted obsidian 2-action mobile sticky bar — appears ONLY after scrolling past hero! */}
+      {/* Sleek dark frosted obsidian 2-action mobile sticky bar — appears ONLY after scrolling past hero flight! */}
       <div
         className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/14 bg-[#040D08]/94 px-4 py-2.5 backdrop-blur-xl transition-transform duration-300 md:hidden ${
           pastHero ? 'translate-y-0' : 'pointer-events-none translate-y-full'

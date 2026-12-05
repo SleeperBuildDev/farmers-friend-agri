@@ -123,8 +123,8 @@ html[lang="my"] .type-editorial {
 
 /* Seamless edge feathering for dark rim-lit 3D diorama & botanical macro on obsidian */
 .obsidian-feather {
-  mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 52%, transparent 96%);
-  -webkit-mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 52%, transparent 96%);
+  mask-image: radial-gradient(ellipse 76% 74% at 50% 50%, #000 46%, transparent 94%);
+  -webkit-mask-image: radial-gradient(ellipse 76% 74% at 50% 50%, #000 46%, transparent 94%);
 }
 
 /* Whisper-subtle architectural coordinate grid for dark studio depth */
