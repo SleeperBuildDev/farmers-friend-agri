@@ -217,7 +217,7 @@ export const PRODUCT_LINES: ProductLine[] = [
   {
     id: 'compound-fertilizers',
     category: 'fertilizer',
-    image: './images/farm-diorama-3d.jpg',
+    image: './images/farm-diorama-dark.jpg',
     title: {
       my: 'ကွန်ပေါင်းမြေဩဇာနှင့် အခြေခံမြေဩဇာများ',
       en: 'Compound NPK and Base Fertilizers',

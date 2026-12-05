@@ -68,7 +68,7 @@ export function App() {
     return FARMER_QUIZ.options.find((o) => o.id === quizChoice) ?? null
   }, [quizChoice])
 
-  // Track header style + post-hero mobile sticky bar
+  // Track dark glass header state + post-hero mobile sticky bar
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY
@@ -94,7 +94,7 @@ export function App() {
     }
   }, [lang])
 
-  // Rich GSAP scroll choreography + live mouse 3D depth parallax (Refs 1-5)
+  // Rich GSAP scroll choreography + live mouse 3D depth parallax
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
@@ -112,7 +112,7 @@ export function App() {
           },
         })
 
-        // 2. Hero scroll-driven forward depth glide (Ref 5)
+        // 2. Hero scroll-driven forward depth glide
         if (heroImgRef.current && heroStageRef.current) {
           gsap.fromTo(
             heroImgRef.current,
@@ -131,14 +131,14 @@ export function App() {
           )
         }
 
-        // 3. Floating 3D Studio Diorama scroll tilt + lift (Ref 5 STORY LED SPACES)
+        // 3. Dark Floating 3D Studio Diorama scroll tilt + lift
         if (dioramaImgRef.current && dioramaStageRef.current) {
           gsap.fromTo(
             dioramaImgRef.current,
             { y: 26, scale: 0.94, rotateX: 6, rotateY: -4 },
             {
               y: -18,
-              scale: 1.04,
+              scale: 1.05,
               rotateX: -3,
               rotateY: 3,
               ease: 'none',
@@ -152,11 +152,11 @@ export function App() {
           )
         }
 
-        // 4. Scrub-illuminated editorial manifesto reading reveal (0.34 -> 1, always legible!)
+        // 4. Scrub-illuminated manifesto reading reveal (0.38 -> 1, always readable!)
         gsap.utils.toArray<HTMLElement>('.scrub-line').forEach((el) => {
           gsap.fromTo(
             el,
-            { opacity: 0.34 },
+            { opacity: 0.38 },
             {
               opacity: 1,
               ease: 'none',
@@ -170,7 +170,7 @@ export function App() {
           )
         })
 
-        // 5. Gentle architectural transform-only lift for hairline pillars & steps (never opacity: 0!)
+        // 5. Gentle architectural transform-only lift (never opacity: 0!)
         gsap.utils.toArray<HTMLElement>('.arch-lift').forEach((el) => {
           gsap.fromTo(
             el,
@@ -189,7 +189,7 @@ export function App() {
         })
       })
 
-      // Desktop cursor-reactive 3D parallax on Hero & Floating Diorama (Ref 5 Effect #2)
+      // Desktop cursor-reactive 3D parallax on Hero & Dark Floating Diorama
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         const heroEl = heroStageRef.current
         const heroImg = heroImgRef.current
@@ -292,25 +292,25 @@ export function App() {
   )}&body=${encodeURIComponent(composedMessage)}`
 
   return (
-    <div ref={rootRef} className="min-h-screen bg-[#F5F6F2] text-[#0F2117]">
-      {/* Scrubbed 2px scroll progress hairline */}
+    <div ref={rootRef} className="min-h-screen bg-[#040D08] text-[#F2F5F0]">
+      {/* Scrubbed 2px leaf-lime scroll progress hairline */}
       <div
         aria-hidden="true"
         className="scroll-hairline fixed left-0 top-0 z-50 h-[2px] w-full origin-left scale-x-0 bg-[#76C436]"
       />
 
-      {/* Whisper-quiet architectural header (no floating black pill tube) */}
+      {/* Whisper-quiet dark frosted glass architectural header (never plain white!) */}
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
           scrolled
-            ? 'border-b border-[#0F2117]/10 bg-[#F5F6F2]/92 text-[#0F2117] backdrop-blur-md'
+            ? 'border-b border-white/10 bg-[#040D08]/88 text-white backdrop-blur-xl'
             : 'bg-transparent text-white'
         }`}
       >
         <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between px-4 sm:px-8 lg:h-[72px] lg:px-12">
           {/* Brand mark with real circular mascot logo */}
           <a href="#top" className="flex items-center gap-3 focus:outline-none">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-black/10">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-white/25">
               <img
                 src="./images/real-logo.jpg"
                 alt={BUSINESS.companyEn}
@@ -318,35 +318,29 @@ export function App() {
               />
             </span>
             <span className="flex flex-col leading-none">
-              <span className="text-[15px] font-semibold sm:text-base">
+              <span className="text-[15px] font-semibold text-white sm:text-base">
                 {lang === 'my' ? BUSINESS.shortNameMy : BUSINESS.shortNameEn}
               </span>
-              <span
-                className={`mt-1 text-[11px] ${
-                  scrolled ? 'text-[#4C5C52]' : 'text-white/75'
-                }`}
-              >
+              <span className="mt-1 text-[11px] text-white/70">
                 {lang === 'my' ? BUSINESS.companyEn : BUSINESS.shortNameMy}
               </span>
             </span>
           </a>
 
-          {/* Ref 5 frosted glass architectural desktop nav strip */}
+          {/* Frosted glass architectural desktop nav strip */}
           <nav
             aria-label="Primary"
             className={`hidden items-center gap-6 px-5 py-2 text-sm transition-colors lg:flex ${
               scrolled
-                ? 'text-[#0F2117]/80'
-                : 'bg-black/22 text-white backdrop-blur-md'
+                ? 'text-white/78'
+                : 'bg-black/26 text-white backdrop-blur-md'
             }`}
           >
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className={`transition-opacity hover:opacity-100 ${
-                  scrolled ? 'opacity-75 hover:text-[#146331]' : 'opacity-90'
-                }`}
+                className="transition-colors hover:text-[#76C436]"
               >
                 {t(item.label)}
               </a>
@@ -358,11 +352,7 @@ export function App() {
             <div
               role="group"
               aria-label="Language"
-              className={`inline-flex items-center border text-xs font-medium ${
-                scrolled
-                  ? 'border-[#0F2117]/15 bg-white/70'
-                  : 'border-white/30 bg-black/22 backdrop-blur-md'
-              }`}
+              className="inline-flex items-center border border-white/24 bg-black/28 text-xs font-medium backdrop-blur-md"
             >
               <button
                 type="button"
@@ -370,9 +360,7 @@ export function App() {
                 className={`px-2.5 py-1.5 transition-colors ${
                   lang === 'my'
                     ? 'bg-[#146331] text-white'
-                    : scrolled
-                      ? 'text-[#0F2117]/70 hover:text-[#0F2117]'
-                      : 'text-white/80 hover:text-white'
+                    : 'text-white/78 hover:text-white'
                 }`}
               >
                 မြန်မာ
@@ -383,9 +371,7 @@ export function App() {
                 className={`px-2.5 py-1.5 transition-colors ${
                   lang === 'en'
                     ? 'bg-[#146331] text-white'
-                    : scrolled
-                      ? 'text-[#0F2117]/70 hover:text-[#0F2117]'
-                      : 'text-white/80 hover:text-white'
+                    : 'text-white/78 hover:text-white'
                 }`}
               >
                 EN
@@ -394,11 +380,7 @@ export function App() {
 
             <a
               href={BUSINESS.phonePrimaryHref}
-              className={`hidden items-center gap-2 px-4 py-2 text-xs font-semibold transition-colors lg:inline-flex ${
-                scrolled
-                  ? 'bg-[#146331] text-white hover:bg-[#0F4E26]'
-                  : 'bg-white text-[#0F2117] hover:bg-[#F5F6F2]'
-              }`}
+              className="hidden items-center gap-2 bg-[#146331] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1A7A3D] lg:inline-flex"
             >
               <Phone className="h-3.5 w-3.5" />
               <span>{BUSINESS.phonePrimaryDisplay}</span>
@@ -408,33 +390,29 @@ export function App() {
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className={`inline-flex h-10 w-10 items-center justify-center border lg:hidden ${
-                scrolled
-                  ? 'border-[#0F2117]/15 text-[#0F2117]'
-                  : 'border-white/30 bg-black/22 text-white backdrop-blur-md'
-              }`}
+              className="inline-flex h-10 w-10 items-center justify-center border border-white/25 bg-black/28 text-white backdrop-blur-md lg:hidden"
             >
               {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Clean mobile drawer */}
+        {/* Deep obsidian frosted mobile drawer */}
         {menuOpen && (
-          <div className="border-t border-[#0F2117]/10 bg-[#F5F6F2] px-5 py-6 text-[#0F2117] lg:hidden">
-            <div className="flex flex-col divide-y divide-[#0F2117]/10">
+          <div className="border-t border-white/10 bg-[#05110A]/96 px-5 py-6 text-white backdrop-blur-xl lg:hidden">
+            <div className="flex flex-col divide-y divide-white/10">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={() => setMenuOpen(false)}
-                  className="py-3.5 text-base font-medium"
+                  className="py-3.5 text-base font-medium text-white/90 hover:text-[#76C436]"
                 >
                   {t(item.label)}
                 </a>
               ))}
             </div>
-            <div className="mt-5 flex flex-col gap-2.5 border-t border-[#0F2117]/10 pt-5 text-sm">
+            <div className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-5 text-sm">
               <a
                 href={BUSINESS.phonePrimaryHref}
                 className="flex items-center justify-between bg-[#146331] px-4 py-3 font-semibold text-white"
@@ -444,7 +422,7 @@ export function App() {
               </a>
               <a
                 href={BUSINESS.phoneSecondaryHref}
-                className="flex items-center justify-between border border-[#0F2117]/20 px-4 py-3 font-medium text-[#0F2117]"
+                className="flex items-center justify-between border border-white/20 bg-white/5 px-4 py-3 font-medium text-white"
               >
                 <span>{BUSINESS.phoneSecondaryDisplay}</span>
                 <Phone className="h-4 w-4" />
@@ -458,7 +436,7 @@ export function App() {
       <section
         id="top"
         ref={heroStageRef}
-        className="relative h-[100svh] min-h-[620px] max-h-[1080px] w-full overflow-hidden bg-[#16271C]"
+        className="relative h-[100svh] min-h-[620px] max-h-[1080px] w-full overflow-hidden bg-[#040D08]"
       >
         <img
           ref={heroImgRef}
@@ -470,20 +448,20 @@ export function App() {
         {/* Whisper-thin sky scrim for top bar readability only */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#06130B]/48 via-[#06130B]/16 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#040D08]/50 via-[#040D08]/16 to-transparent"
         />
 
-        {/* Localized bottom legibility scrim leaving upper 55% sunrise luminous */}
+        {/* Localized bottom legibility scrim blending seamlessly into Act II obsidian #040D08 */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#05110A]/86 via-[#05110A]/42 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#040D08] via-[#040D08]/46 to-transparent"
         />
 
         <div className="relative z-10 mx-auto flex h-full max-w-[1380px] flex-col justify-end px-5 pb-10 pt-24 sm:px-8 sm:pb-14 lg:px-12 lg:pb-16">
           <div className="grid items-end gap-8 lg:grid-cols-12">
-            {/* Lower-left monumental headline & decisive Ref 5 architectural CTA */}
+            {/* Lower-left monumental headline & decisive architectural CTA */}
             <div className="lg:col-span-8">
-              <h1 className="type-display text-[2.2rem] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.28)] sm:text-[3.4rem] lg:text-[4.65rem]">
+              <h1 className="type-display text-[2.2rem] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.32)] sm:text-[3.4rem] lg:text-[4.65rem]">
                 {HERO_COPY.lines.map((line, i) => (
                   <span key={i} className="block">
                     {t(line)}
@@ -506,7 +484,7 @@ export function App() {
 
                 <a
                   href="#products"
-                  className="border-b border-white/60 pb-1 text-sm font-medium text-white transition-colors hover:border-white"
+                  className="border-b border-white/60 pb-1 text-sm font-medium text-white transition-colors hover:border-[#76C436] hover:text-[#76C436]"
                 >
                   {t(HERO_COPY.secondaryCta)}
                 </a>
@@ -517,7 +495,7 @@ export function App() {
             <div className="hidden text-right text-sm text-white/80 lg:col-span-4 lg:block">
               <p className="font-medium text-white">{t(BUSINESS.businessType)}</p>
               <p className="mt-1 text-white/75">{t(BUSINESS.address)}</p>
-              <p className="mt-2 font-medium text-white">
+              <p className="mt-2 font-medium text-[#8CE04B]">
                 {BUSINESS.phoneSecondaryDisplay} / {BUSINESS.phonePrimaryDisplay}
               </p>
             </div>
@@ -525,38 +503,47 @@ export function App() {
         </div>
       </section>
 
-      {/* ACT II — FLOATING 3D STUDIO DIORAMA STAGE (#E1E2DD exact studio match — Ref 5 aesthetic) */}
+      {/* ACT II — DARK VOLUMETRIC 3D DIORAMA STUDIO STAGE (#040D08 — zero plain white!) */}
       <section
         id="overview"
         ref={dioramaStageRef}
-        className="relative overflow-hidden bg-[#E1E2DD] py-20 text-[#0F2117] sm:py-28 lg:py-32"
+        className="relative overflow-hidden bg-[#040D08] py-20 text-[#F2F5F0] sm:py-28 lg:py-32"
       >
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+        {/* Architectural coordinate grid + warm golden-emerald studio aura */}
+        <div aria-hidden="true" className="ambient-grid pointer-events-none absolute inset-0" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_54%_50%_at_70%_42%,rgba(230,184,60,0.11),rgba(20,99,49,0.10)_42%,transparent_74%)]"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            {/* Left 5 cols: real mascot crest blended cleanly into studio stone + scrub-lit manifesto */}
+            {/* Left 5 cols: real mascot crest illuminated cleanly + scrub-lit manifesto */}
             <div className="order-2 lg:order-1 lg:col-span-5">
               <div className="flex items-center gap-4">
-                <img
-                  src="./images/real-logo.jpg"
-                  alt={BUSINESS.companyEn}
-                  className="h-24 w-24 shrink-0 object-contain mix-blend-multiply sm:h-28 sm:w-28"
-                />
+                <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1.5 shadow-[0_0_32px_rgba(118,196,54,0.22)] ring-2 ring-[#76C436]/35 sm:h-24 sm:w-24">
+                  <img
+                    src="./images/real-logo.jpg"
+                    alt={BUSINESS.companyEn}
+                    className="h-full w-full object-contain"
+                  />
+                </span>
                 <div>
-                  <p className="text-sm font-semibold text-[#146331]">
+                  <p className="text-sm font-semibold text-[#8CE04B]">
                     {BUSINESS.companyEn}
                   </p>
-                  <p className="mt-1 text-sm text-[#4C5C52]">
+                  <p className="mt-1 text-sm text-[#9EB0A4]">
                     {t(DIORAMA_COPY.kicker)}
                   </p>
                 </div>
               </div>
 
-              <h2 className="type-display mt-8 text-[1.9rem] text-[#0F2117] sm:text-[2.45rem] lg:text-[2.85rem]">
+              <h2 className="type-display mt-8 text-[1.9rem] text-white sm:text-[2.45rem] lg:text-[2.85rem]">
                 <span className="block">{t(DIORAMA_COPY.headlineLine1)}</span>
                 <span className="block">{t(DIORAMA_COPY.headlineLine2)}</span>
               </h2>
 
-              <div className="type-editorial mt-7 space-y-3 text-lg text-[#0F2117] sm:text-xl lg:text-[1.45rem]">
+              <div className="type-editorial mt-7 space-y-3 text-lg text-[#E8EFEA] sm:text-xl lg:text-[1.42rem]">
                 {DIORAMA_COPY.manifestoSegments.map((seg, i) => (
                   <p key={i} className="scrub-line">
                     {t(seg)}
@@ -565,32 +552,32 @@ export function App() {
               </div>
             </div>
 
-            {/* Right 7 cols: floating 3D isometric Myanmar farm maquette with scroll & cursor tilt */}
+            {/* Right 7 cols: dark-lit floating 3D isometric Myanmar farm diorama */}
             <div className="stage-3d order-1 lg:order-2 lg:col-span-7">
               <div
                 ref={dioramaImgRef}
-                className="relative mx-auto w-full max-w-[860px] will-change-transform lg:scale-[1.08]"
+                className="relative mx-auto w-full max-w-[880px] will-change-transform lg:scale-[1.08]"
               >
                 <img
-                  src="./images/farm-diorama-3d.jpg"
+                  src="./images/farm-diorama-dark.jpg"
                   alt={t(DIORAMA_COPY.headlineLine1)}
-                  className="studio-feather h-auto w-full object-contain"
+                  className="obsidian-feather h-auto w-full object-contain"
                 />
               </div>
             </div>
           </div>
 
-          {/* 3 quiet architectural pillars along 1px top hairlines (no SaaS card boxes) */}
+          {/* 3 quiet architectural pillars along 1px luminous hairlines */}
           <div className="mt-16 grid gap-8 sm:mt-24 md:grid-cols-3 lg:gap-12">
             {DIORAMA_COPY.pillars.map((pillar, i) => (
               <div
                 key={i}
-                className="arch-lift border-t border-[#0F2117]/18 pt-6"
+                className="arch-lift border-t border-white/15 pt-6"
               >
-                <h3 className="text-base font-semibold text-[#0F2117] sm:text-lg">
+                <h3 className="text-base font-semibold text-white sm:text-lg">
                   {t(pillar.title)}
                 </h3>
-                <p className="mt-3 text-sm text-[#3F5045] sm:text-[15px]">
+                <p className="mt-3 text-sm text-[#A5B7AC] sm:text-[15px]">
                   {t(pillar.body)}
                 </p>
               </div>
@@ -599,18 +586,26 @@ export function App() {
         </div>
       </section>
 
-      {/* ACT III — PINNED OBSIDIAN CINEMA STAGE (#020B08 — Ref 1 Apple Watch Ultra drama) */}
+      {/* ACT III — PINNED OBSIDIAN CINEMA STAGE (#020B08) */}
       <PinnedCinema />
 
-      {/* ACT IV — ARCHITECTURAL 1PX HAIRLINE CATALOG (#F5F6F2 — zero boxed icon cards or #tags) */}
-      <section id="products" className="bg-[#F5F6F2] py-20 sm:py-28 lg:py-32">
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+      {/* ACT IV — DEEP FOREST CANOPY ARCHITECTURAL CATALOG (#081710 — rich emerald depth, zero white!) */}
+      <section
+        id="products"
+        className="relative overflow-hidden border-t border-white/10 bg-[#081710] py-20 text-[#F2F5F0] sm:py-28 lg:py-32"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_50%_at_18%_15%,rgba(20,99,49,0.28),transparent_68%),radial-gradient(ellipse_50%_45%_at_88%_82%,rgba(230,184,60,0.08),transparent_70%)]"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col gap-6">
             <div>
-              <p className="text-sm font-medium text-[#146331]">
+              <p className="text-sm font-medium text-[#76C436]">
                 {lang === 'my' ? 'ကုန်ပစ္စည်းအမျိုးအစားများ' : 'Product lines'}
               </p>
-              <h2 className="type-display mt-4 text-[1.9rem] text-[#0F2117] sm:text-[2.5rem] lg:text-[3rem]">
+              <h2 className="type-display mt-4 text-[1.9rem] text-white sm:text-[2.5rem] lg:text-[3rem]">
                 {lang === 'my' ? (
                   <>
                     <span className="inline-block">စိုက်ခင်းတိုင်းအတွက်</span>{' '}
@@ -622,8 +617,8 @@ export function App() {
               </h2>
             </div>
 
-            {/* Full-width clean underline category filter (never clipped on desktop or mobile) */}
-            <div className="flex items-center gap-7 overflow-x-auto border-b border-[#0F2117]/14 pb-3.5 no-scrollbar">
+            {/* Full-width hairline category filter */}
+            <div className="flex items-center gap-7 overflow-x-auto border-b border-white/14 pb-3.5 no-scrollbar">
               {PRODUCT_CATEGORIES.map((cat) => {
                 const isSelected = category === cat.key
                 return (
@@ -640,13 +635,13 @@ export function App() {
                     }}
                     className={`relative shrink-0 pb-1 text-sm transition-colors ${
                       isSelected
-                        ? 'font-semibold text-[#146331]'
-                        : 'text-[#4C5C52] hover:text-[#0F2117]'
+                        ? 'font-semibold text-[#8CE04B]'
+                        : 'text-white/58 hover:text-white'
                     }`}
                   >
                     {t(cat.label)}
                     <span
-                      className={`absolute inset-x-0 -bottom-[15px] h-[2px] bg-[#146331] transition-transform duration-200 origin-left ${
+                      className={`absolute inset-x-0 -bottom-[15px] h-[2px] bg-[#76C436] transition-transform duration-200 origin-left ${
                         isSelected ? 'scale-x-100' : 'scale-x-0'
                       }`}
                     />
@@ -659,7 +654,7 @@ export function App() {
           <div className="mt-12 grid items-start gap-12 lg:grid-cols-12">
             {/* Desktop sticky editorial visual preview */}
             <div className="hidden lg:sticky lg:top-28 lg:col-span-5 lg:block">
-              <div className="overflow-hidden bg-[#E1E2DD]">
+              <div className="overflow-hidden bg-[#040D08] ring-1 ring-white/12">
                 <img
                   key={activeProduct.id}
                   src={activeProduct.image}
@@ -667,17 +662,17 @@ export function App() {
                   className="aspect-[4/3] w-full object-cover transition-transform duration-700"
                 />
               </div>
-              <div className="mt-5 border-t border-[#0F2117]/14 pt-5">
-                <p className="text-xs font-medium text-[#4C5C52]">
+              <div className="mt-5 border-t border-white/14 pt-5">
+                <p className="text-xs font-medium text-[#9EB0A4]">
                   {lang === 'my' ? 'အသုံးပြုရန် သီးနှံ' : 'Recommended crops'}
                 </p>
-                <p className="mt-1.5 text-sm font-medium text-[#0F2117]">
+                <p className="mt-1.5 text-sm font-medium text-white">
                   {t(activeProduct.usage)}
                 </p>
                 <button
                   type="button"
                   onClick={() => handleAskPrice(t(activeProduct.title))}
-                  className="mt-5 inline-flex items-center gap-3 bg-[#146331] px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#0F4E26]"
+                  className="mt-5 inline-flex items-center gap-3 bg-[#146331] px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#1A7A3D]"
                 >
                   <span>{lang === 'my' ? 'စျေးနှုန်းမေးမြန်းမည်' : 'Request price list'}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -685,15 +680,15 @@ export function App() {
               </div>
             </div>
 
-            {/* Hairline architectural product index (mobile + desktop) */}
-            <div className="border-b border-[#0F2117]/14 lg:col-span-7">
+            {/* Hairline architectural product index */}
+            <div className="border-b border-white/14 lg:col-span-7">
               {visibleProducts.map((item) => {
                 const isOpen = activeProduct.id === item.id
                 return (
                   <div
                     key={item.id}
                     onMouseEnter={() => setActiveProductId(item.id)}
-                    className="border-t border-[#0F2117]/14"
+                    className="border-t border-white/14"
                   >
                     <button
                       type="button"
@@ -704,19 +699,19 @@ export function App() {
                       <div>
                         <h3
                           className={`text-lg font-semibold transition-colors sm:text-xl ${
-                            isOpen ? 'text-[#146331]' : 'text-[#0F2117]'
+                            isOpen ? 'text-[#8CE04B]' : 'text-white'
                           }`}
                         >
                           {t(item.title)}
                         </h3>
-                        <p className="mt-1 text-sm text-[#4C5C52]">
+                        <p className="mt-1 text-sm text-[#9EB0A4]">
                           {t(item.subtitle)}
                         </p>
                       </div>
                       <span
                         aria-hidden="true"
                         className={`mt-1 shrink-0 text-xl leading-none transition-transform duration-300 ${
-                          isOpen ? 'rotate-45 text-[#146331]' : 'text-[#4C5C52]'
+                          isOpen ? 'rotate-45 text-[#8CE04B]' : 'text-white/45'
                         }`}
                       >
                         +
@@ -726,24 +721,24 @@ export function App() {
                     {isOpen && (
                       <div className="pb-7">
                         {/* Mobile visual preview inside active row */}
-                        <div className="mb-4 overflow-hidden bg-[#E1E2DD] lg:hidden">
+                        <div className="mb-4 overflow-hidden bg-[#040D08] ring-1 ring-white/12 lg:hidden">
                           <img
                             src={item.image}
                             alt={t(item.title)}
                             className="aspect-[16/10] w-full object-cover"
                           />
                         </div>
-                        <p className="max-w-xl text-sm text-[#2F3F35] sm:text-[15px]">
+                        <p className="max-w-xl text-sm text-[#C7D4CC] sm:text-[15px]">
                           {t(item.description)}
                         </p>
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 pt-2">
-                          <span className="text-xs text-[#4C5C52] lg:hidden">
+                          <span className="text-xs text-[#9EB0A4] lg:hidden">
                             {t(item.usage)}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleAskPrice(t(item.title))}
-                            className="inline-flex items-center gap-2 border-b border-[#146331] pb-0.5 text-sm font-semibold text-[#146331] transition-opacity hover:opacity-75"
+                            className="inline-flex items-center gap-2 border-b border-[#76C436] pb-0.5 text-sm font-semibold text-[#8CE04B] transition-opacity hover:opacity-80"
                           >
                             <span>
                               {lang === 'my' ? 'ဤပစ္စည်း စျေးနှုန်းမေးမည်' : 'Inquire about this line'}
@@ -761,20 +756,32 @@ export function App() {
         </div>
       </section>
 
-      {/* ACT V — SEASONAL FIELD NOTES, REAL FACEBOOK QUIZ & 3-STEP ORDER FLOW */}
+      {/* ACT V — FULL-BLEED PHOTO-LAYERED ATMOSPHERIC FIELD NOTES, QUIZ & 3-STEP FLOW */}
       <section
         id="seasons"
-        className="border-t border-[#0F2117]/12 bg-[#ECEEE8] py-20 sm:py-28 lg:py-32"
+        className="relative overflow-hidden border-t border-white/10 bg-[#06120B] py-20 text-[#F2F5F0] sm:py-28 lg:py-32"
       >
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+        {/* Atmospheric full-bleed Myanmar paddy care photography beneath deep emerald cinema veil */}
+        <img
+          src="./images/agronomy-care.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover object-center opacity-24 blur-[2px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#06120B]/88 via-[#07160E]/82 to-[#030906]/96"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-12">
             {/* Left 7 cols: Seasonal crop guide */}
             <div className="lg:col-span-7">
-              <p className="text-sm font-medium text-[#146331]">
+              <p className="text-sm font-medium text-[#76C436]">
                 {lang === 'my' ? 'ရာသီအလိုက် စိုက်ပျိုးရေးလမ်းညွှန်' : 'Seasonal crop notes'}
               </p>
 
-              <div className="mt-5 flex items-center gap-6 overflow-x-auto border-b border-[#0F2117]/14 pb-3 no-scrollbar">
+              <div className="mt-5 flex items-center gap-6 overflow-x-auto border-b border-white/15 pb-3.5 no-scrollbar">
                 {SEASON_PROGRAMS.map((s) => {
                   const isActive = s.id === activeSeason.id
                   return (
@@ -784,13 +791,13 @@ export function App() {
                       onClick={() => setSeasonId(s.id)}
                       className={`relative shrink-0 pb-1 text-sm transition-colors ${
                         isActive
-                          ? 'font-semibold text-[#0F2117]'
-                          : 'text-[#4C5C52] hover:text-[#0F2117]'
+                          ? 'font-semibold text-white'
+                          : 'text-white/55 hover:text-white'
                       }`}
                     >
                       {t(s.tab)}
                       <span
-                        className={`absolute inset-x-0 -bottom-[13px] h-[2px] bg-[#146331] transition-transform duration-200 origin-left ${
+                        className={`absolute inset-x-0 -bottom-[15px] h-[2px] bg-[#76C436] transition-transform duration-200 origin-left ${
                           isActive ? 'scale-x-100' : 'scale-x-0'
                         }`}
                       />
@@ -799,23 +806,23 @@ export function App() {
                 })}
               </div>
 
-              <p className="mt-6 text-xs font-medium text-[#4C5C52]">
+              <p className="mt-6 text-xs font-medium text-[#9EB0A4]">
                 {t(activeSeason.window)}
               </p>
-              <h2 className="type-display mt-2 text-[1.75rem] text-[#0F2117] sm:text-[2.25rem]">
+              <h2 className="type-display mt-3 text-[1.75rem] text-white sm:text-[2.25rem]">
                 {t(activeSeason.headline)}
               </h2>
-              <p className="mt-4 max-w-xl text-sm text-[#35463C] sm:text-[15px]">
+              <p className="mt-4 max-w-xl text-sm text-[#C7D4CC] sm:text-[15px]">
                 {t(activeSeason.summary)}
               </p>
 
-              <ul className="mt-7 divide-y divide-[#0F2117]/12 border-y border-[#0F2117]/12">
+              <ul className="mt-7 divide-y divide-white/12 border-y border-white/12">
                 {activeSeason.checklist.map((item, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-3 py-3.5 text-sm text-[#0F2117] sm:text-[15px]"
+                    className="flex items-start gap-3 py-3.5 text-sm text-[#F2F5F0] sm:text-[15px]"
                   >
-                    <Check className="mt-1 h-4 w-4 shrink-0 text-[#146331]" />
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-[#76C436]" />
                     <span>{t(item)}</span>
                   </li>
                 ))}
@@ -823,11 +830,11 @@ export function App() {
             </div>
 
             {/* Right 5 cols: Real Facebook "ဦးကြီးတို့... ဖြေကြည့်ပါ" interactive quiz */}
-            <div className="border-t border-[#0F2117]/18 pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-              <p className="text-sm font-semibold text-[#146331]">
+            <div className="border-t border-white/15 pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+              <p className="text-sm font-semibold text-[#76C436]">
                 {t(FARMER_QUIZ.heading)}
               </p>
-              <h3 className="type-editorial mt-5 text-xl text-[#0F2117] sm:text-2xl">
+              <h3 className="type-editorial mt-5 text-xl text-white sm:text-2xl">
                 {t(FARMER_QUIZ.question)}
               </h3>
 
@@ -839,12 +846,12 @@ export function App() {
                       key={opt.id}
                       type="button"
                       onClick={() => setQuizChoice(opt.id)}
-                      className={`w-full border px-4 py-3.5 text-left text-sm transition-colors ${
+                      className={`w-full border px-4 py-3.5 text-left text-sm backdrop-blur-sm transition-colors ${
                         picked
                           ? opt.correct
-                            ? 'border-[#146331] bg-[#146331] text-white'
-                            : 'border-[#9A3412] bg-[#9A3412]/10 text-[#0F2117]'
-                          : 'border-[#0F2117]/20 bg-[#F5F6F2] text-[#0F2117] hover:border-[#146331]'
+                            ? 'border-[#76C436] bg-[#146331] text-white'
+                            : 'border-[#E6B83C] bg-[#E6B83C]/15 text-white'
+                          : 'border-white/20 bg-white/[0.04] text-white/90 hover:border-[#76C436]/75 hover:bg-white/[0.08]'
                       }`}
                     >
                       {t(opt.label)}
@@ -854,12 +861,12 @@ export function App() {
               </div>
 
               {selectedQuizOption && (
-                <p className="mt-5 border-l-2 border-[#146331] pl-4 text-sm text-[#23342A]">
+                <p className="mt-5 border-l-2 border-[#76C436] pl-4 text-sm text-[#DCE7E0]">
                   {t(selectedQuizOption.explanation)}
                 </p>
               )}
 
-              <div className="mt-8 border-t border-[#0F2117]/14 pt-5 text-sm text-[#4C5C52]">
+              <div className="mt-8 border-t border-white/14 pt-5 text-sm text-[#A5B7AC]">
                 <p>
                   {lang === 'my'
                     ? 'အပတ်စဉ် မိုးလေဝသခန့်မှန်းချက်နှင့် သီးနှံဗဟုသုတများကို Facebook တွင် ဆက်လက်ဖတ်ရှုနိုင်ပါသည်။'
@@ -869,7 +876,7 @@ export function App() {
                   href={BUSINESS.facebookUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 font-semibold text-[#146331] hover:opacity-75"
+                  className="mt-3 inline-flex items-center gap-1.5 font-semibold text-[#8CE04B] hover:opacity-80"
                 >
                   <span>{BUSINESS.pageNameEn}</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -879,20 +886,20 @@ export function App() {
           </div>
 
           {/* Genuine 3-step sequential ordering process */}
-          <div className="mt-20 border-t border-[#0F2117]/18 pt-12">
-            <p className="text-sm font-medium text-[#146331]">
+          <div className="mt-20 border-t border-white/15 pt-12">
+            <p className="text-sm font-medium text-[#76C436]">
               {lang === 'my' ? 'လက်ကားနှင့် လက်လီ မှာယူပုံအဆင့်ဆင့်' : 'How wholesale and farm orders work'}
             </p>
             <div className="mt-8 grid gap-8 md:grid-cols-3 lg:gap-12">
               {ORDER_STEPS.map((s) => (
                 <div key={s.step} className="arch-lift">
-                  <span className="text-sm font-semibold text-[#146331]">
+                  <span className="text-sm font-semibold text-[#76C436]">
                     {s.step}
                   </span>
-                  <h3 className="mt-2 text-lg font-semibold text-[#0F2117]">
+                  <h3 className="mt-2 text-lg font-semibold text-white">
                     {t(s.title)}
                   </h3>
-                  <p className="mt-2.5 text-sm text-[#3F5045] sm:text-[15px]">
+                  <p className="mt-2.5 text-sm text-[#B4C4BA] sm:text-[15px]">
                     {t(s.desc)}
                   </p>
                 </div>
@@ -902,12 +909,17 @@ export function App() {
         </div>
       </section>
 
-      {/* FINALE — DEEP FOREST INK CONTACT DESK (#0F2117) */}
+      {/* FINALE — VELVET FOREST-BLACK CONTACT DESK (#030906 with warm emerald rim glow) */}
       <footer
         id="contact"
-        className="bg-[#0F2117] pb-28 pt-20 text-[#F4F6F1] sm:py-28 lg:pb-16"
+        className="relative overflow-hidden border-t border-white/10 bg-[#030906] pb-28 pt-20 text-[#F4F6F1] sm:py-28 lg:pb-16"
       >
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_20%_100%,rgba(20,99,49,0.24),transparent_68%),radial-gradient(ellipse_45%_45%_at_85%_15%,rgba(230,184,60,0.06),transparent_68%)]"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-12">
             {/* Left 6 cols: Monumental clickable dual hotlines & Sabal Street Yangon details */}
             <div className="lg:col-span-6">
@@ -963,7 +975,7 @@ export function App() {
 
             {/* Right 6 cols: Minimalist underline Viber/SMS & Email order note composer */}
             <div className="lg:col-span-6">
-              <p className="text-sm font-medium text-white/80">
+              <p className="text-sm font-medium text-white/85">
                 {lang === 'my'
                   ? 'Viber / SMS သို့မဟုတ် Email ပေးပို့ရန် အမြန်စာစီပါ'
                   : 'Compose a quick Viber, SMS, or email order note'}
@@ -1069,9 +1081,9 @@ export function App() {
         </div>
       </footer>
 
-      {/* Sleek 2-action mobile sticky bar — appears ONLY after scrolling past the hero! */}
+      {/* Sleek dark frosted obsidian 2-action mobile sticky bar — appears ONLY after scrolling past hero! */}
       <div
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-[#0F2117]/12 bg-[#F5F6F2]/95 px-4 py-2.5 backdrop-blur-md transition-transform duration-300 md:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/14 bg-[#040D08]/94 px-4 py-2.5 backdrop-blur-xl transition-transform duration-300 md:hidden ${
           pastHero ? 'translate-y-0' : 'pointer-events-none translate-y-full'
         }`}
       >
@@ -1085,7 +1097,7 @@ export function App() {
           </a>
           <a
             href="#contact"
-            className="flex min-h-[44px] items-center justify-center border border-[#0F2117]/25 bg-white text-sm font-semibold text-[#0F2117]"
+            className="flex min-h-[44px] items-center justify-center border border-white/22 bg-white/[0.06] text-sm font-semibold text-white"
           >
             <span>{lang === 'my' ? 'စျေးနှုန်းမေးမည်' : 'Ask price'}</span>
           </a>

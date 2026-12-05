@@ -52,8 +52,13 @@ export function PinnedCinema() {
     <section
       id="showcase"
       ref={sectionRef}
-      className="relative bg-[#020B08] text-[#F4F6F1]"
+      className="relative border-t border-white/10 bg-[#020B08] text-[#F4F6F1]"
     >
+      {/* Subtle radial golden-emerald volumetric spotlight behind obsidian cinema */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_55%_at_72%_48%,rgba(230,184,60,0.08),rgba(20,99,49,0.07)_42%,transparent_75%)]"
+      />
       {/* Desktop pinned obsidian cinema stage */}
       <div
         ref={pinRef}

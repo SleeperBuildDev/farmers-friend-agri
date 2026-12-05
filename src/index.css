@@ -50,21 +50,23 @@
 }
 
 :root {
-  --canvas-day: #f5f6f2;
-  --canvas-studio: #e1e2dd;
-  --stage-obsidian: #020b08;
-  --ink-forest: #0f2117;
-  --ink-muted: #4c5c52;
+  --stage-obsidian: #040d08;
+  --stage-deep: #020b08;
+  --stage-canopy: #081710;
+  --stage-velvet: #030906;
+  --ink-light: #f2f5f0;
+  --ink-muted: #9eb0a4;
   --brand-forest: #146331;
   --brand-lime: #76c436;
+  --brand-gold: #e6b83c;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: "DM Sans", "MM Padauk Book", system-ui, sans-serif;
-    background-color: var(--canvas-day);
-    color: var(--ink-forest);
+    background-color: var(--stage-obsidian);
+    color: var(--ink-light);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -88,7 +90,7 @@
   }
 }
 
-/* Architectural Display Headline (Ref 5 precision + refined Burmese serif) */
+/* Architectural Display Headline */
 .type-display {
   font-family: "DM Sans", "MM Noto Serif", sans-serif;
   font-weight: 600;
@@ -104,7 +106,7 @@ html[lang="my"] .type-display {
   padding-bottom: 0.08em;
 }
 
-/* Poetic Editorial Voice (Ref 3 / Ref 4 quiet serif) */
+/* Poetic Editorial Voice */
 .type-editorial {
   font-family: "Instrument Serif", "MM Noto Serif", Georgia, serif;
   font-weight: 400;
@@ -119,16 +121,20 @@ html[lang="my"] .type-editorial {
   padding-bottom: 0.05em;
 }
 
-/* Seamless edge feathering for floating 3D studio diorama on #E1E2DD */
-.studio-feather {
-  mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 66%, transparent 98%);
-  -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 66%, transparent 98%);
+/* Seamless edge feathering for dark rim-lit 3D diorama & botanical macro on obsidian */
+.obsidian-feather {
+  mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 52%, transparent 96%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 52%, transparent 96%);
 }
 
-/* Seamless edge feathering for rim-lit golden rice panicle on #020B08 */
-.obsidian-feather {
-  mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, #000 46%, transparent 94%);
-  -webkit-mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, #000 46%, transparent 94%);
+/* Whisper-subtle architectural coordinate grid for dark studio depth */
+.ambient-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 80% 70% at 62% 45%, #000 18%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 62% 45%, #000 18%, transparent 82%);
 }
 
 /* 3D Perspective Stage container */
