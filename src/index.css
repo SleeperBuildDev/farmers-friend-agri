@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-/* Self-hosted Verified Myanmar Unicode WOFF2 Fonts (Vite-bundled for GitHub Pages subpath safety) */
+/* Verified Self-Hosted Myanmar Unicode WOFF2 Fonts */
 @font-face {
-  font-family: "MM Nayone";
-  src: url("./assets/fonts/myanmarnayone.woff2") format("woff2");
-  font-weight: 400 800;
+  font-family: "MM Noto Serif";
+  src: url("./assets/fonts/notoserifmyanmar-light.woff2") format("woff2");
+  font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
@@ -12,7 +12,15 @@
 @font-face {
   font-family: "MM Noto Serif";
   src: url("./assets/fonts/notoserifmyanmar-regular.woff2") format("woff2");
-  font-weight: 400 500;
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MM Noto Serif";
+  src: url("./assets/fonts/notoserifmyanmar-semibold.woff2") format("woff2");
+  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
@@ -20,7 +28,7 @@
 @font-face {
   font-family: "MM Noto Serif";
   src: url("./assets/fonts/notoserifmyanmar-bold.woff2") format("woff2");
-  font-weight: 600 900;
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -28,7 +36,7 @@
 @font-face {
   font-family: "MM Padauk Book";
   src: url("./assets/fonts/padaukbook-regular.woff2") format("woff2");
-  font-weight: 400 500;
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -36,50 +44,41 @@
 @font-face {
   font-family: "MM Padauk Book";
   src: url("./assets/fonts/padaukbook-bold.woff2") format("woff2");
-  font-weight: 600 800;
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  --obsidian: #07140f;
-  --forest-deep: #0c2219;
-  --forest-brand: #146632;
-  --lime-brand: #78c832;
-  --harvest-gold: #e6b83c;
-  --parchment: #f6f4ec;
-  --ivory: #fcfbf7;
+  --canvas-day: #f5f6f2;
+  --canvas-studio: #e1e2dd;
+  --stage-obsidian: #020b08;
+  --ink-forest: #0f2117;
+  --ink-muted: #4c5c52;
+  --brand-forest: #146331;
+  --brand-lime: #76c436;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: "Plus Jakarta Sans", "MM Padauk Book", system-ui, sans-serif;
-    background-color: #07140f;
-    color: #f6f4ec;
+    font-family: "DM Sans", "MM Padauk Book", system-ui, sans-serif;
+    background-color: var(--canvas-day);
+    color: var(--ink-forest);
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Strict Burmese typography & shaping hygiene */
   html[lang="my"] {
-    font-family: "MM Padauk Book", "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: "MM Padauk Book", "DM Sans", system-ui, sans-serif;
   }
 
-  /* Never apply positive/negative letter-spacing to Myanmar script (breaks vowel shaping) */
-  html[lang="my"] h1,
-  html[lang="my"] h2,
-  html[lang="my"] h3,
-  html[lang="my"] p,
-  html[lang="my"] span,
-  html[lang="my"] a,
-  html[lang="my"] button,
-  html[lang="my"] li,
-  html[lang="my"] label {
+  /* Strict Myanmar shaping hygiene: never apply positive/negative letter-spacing to Burmese */
+  html[lang="my"] * {
     letter-spacing: 0 !important;
   }
 
   html[lang="my"] body {
-    line-height: 1.85;
+    line-height: 1.84;
     overflow-wrap: break-word;
     word-break: normal;
   }
@@ -87,29 +86,55 @@
   body {
     overflow-x: clip;
   }
+}
 
-  /* Editorial Display Font — Newsreader for EN, custom heritage MM Nayone for MY */
-  .font-display-mm {
-    font-family: "Newsreader", "MM Nayone", Georgia, serif;
-  }
+/* Architectural Display Headline (Ref 5 precision + refined Burmese serif) */
+.type-display {
+  font-family: "DM Sans", "MM Noto Serif", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
 
-  html[lang="my"] .font-display-mm {
-    font-family: "MM Nayone", "MM Noto Serif", Georgia, serif;
-    line-height: 1.52;
-    font-weight: 400;
-    padding-top: 0.08em;
-    padding-bottom: 0.08em;
-  }
+html[lang="my"] .type-display {
+  font-family: "MM Noto Serif", "MM Padauk Book", Georgia, serif;
+  font-weight: 600;
+  line-height: 1.48;
+  padding-top: 0.08em;
+  padding-bottom: 0.08em;
+}
 
-  /* Luxury Editorial Serif — Newsreader for EN, MM Noto Serif for MY (LH >= 1.75 safe) */
-  .font-editorial {
-    font-family: "Newsreader", "MM Noto Serif", Georgia, serif;
-  }
+/* Poetic Editorial Voice (Ref 3 / Ref 4 quiet serif) */
+.type-editorial {
+  font-family: "Instrument Serif", "MM Noto Serif", Georgia, serif;
+  font-weight: 400;
+  line-height: 1.14;
+}
 
-  html[lang="my"] .font-editorial {
-    font-family: "MM Noto Serif", "MM Padauk Book", Georgia, serif;
-    line-height: 1.72;
-  }
+html[lang="my"] .type-editorial {
+  font-family: "MM Noto Serif", "MM Padauk Book", Georgia, serif;
+  font-weight: 400;
+  line-height: 1.76;
+  padding-top: 0.05em;
+  padding-bottom: 0.05em;
+}
+
+/* Seamless edge feathering for floating 3D studio diorama on #E1E2DD */
+.studio-feather {
+  mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 66%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 66%, transparent 98%);
+}
+
+/* Seamless edge feathering for rim-lit golden rice panicle on #020B08 */
+.obsidian-feather {
+  mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, #000 46%, transparent 94%);
+  -webkit-mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, #000 46%, transparent 94%);
+}
+
+/* 3D Perspective Stage container */
+.stage-3d {
+  perspective: 1200px;
+  transform-style: preserve-3d;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -118,25 +143,4 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-.ambient-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-.botanical-dots-dark {
-  background-image: radial-gradient(circle at center, rgba(120, 200, 50, 0.16) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-.radial-fade-mask {
-  mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 38%, transparent 92%);
-  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 38%, transparent 92%);
-}
-
-.stage-perspective {
-  perspective: 1100px;
 }
