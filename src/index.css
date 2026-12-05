@@ -1,13 +1,52 @@
 @import "tailwindcss";
 
+/* Self-hosted Verified Myanmar Unicode WOFF2 Fonts (Vite-bundled for GitHub Pages subpath safety) */
+@font-face {
+  font-family: "MM Nayone";
+  src: url("./assets/fonts/myanmarnayone.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MM Noto Serif";
+  src: url("./assets/fonts/notoserifmyanmar-regular.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MM Noto Serif";
+  src: url("./assets/fonts/notoserifmyanmar-bold.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MM Padauk Book";
+  src: url("./assets/fonts/padaukbook-regular.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MM Padauk Book";
+  src: url("./assets/fonts/padaukbook-bold.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --obsidian: #07140f;
   --forest-deep: #0c2219;
-  --forest-mid: #12372a;
-  --emerald-core: #15803d;
-  --emerald-glow: #34d399;
-  --harvest-gold: #d4a13e;
-  --harvest-amber: #a16207;
+  --forest-brand: #146632;
+  --lime-brand: #78c832;
+  --harvest-gold: #e6b83c;
   --parchment: #f6f4ec;
   --ivory: #fcfbf7;
 }
@@ -15,18 +54,32 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: "Plus Jakarta Sans", "Noto Sans Myanmar", system-ui, sans-serif;
+    font-family: "Plus Jakarta Sans", "MM Padauk Book", system-ui, sans-serif;
     background-color: #07140f;
     color: #f6f4ec;
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Strict Burmese typography & shaping hygiene */
   html[lang="my"] {
-    font-family: "Noto Sans Myanmar", "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: "MM Padauk Book", "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  /* Never apply positive/negative letter-spacing to Myanmar script (breaks vowel shaping) */
+  html[lang="my"] h1,
+  html[lang="my"] h2,
+  html[lang="my"] h3,
+  html[lang="my"] p,
+  html[lang="my"] span,
+  html[lang="my"] a,
+  html[lang="my"] button,
+  html[lang="my"] li,
+  html[lang="my"] label {
+    letter-spacing: 0 !important;
   }
 
   html[lang="my"] body {
-    line-height: 1.75;
+    line-height: 1.85;
     overflow-wrap: break-word;
     word-break: normal;
   }
@@ -35,17 +88,30 @@
     overflow-x: clip;
   }
 
+  /* Editorial Display Font — Newsreader for EN, custom heritage MM Nayone for MY */
+  .font-display-mm {
+    font-family: "Newsreader", "MM Nayone", Georgia, serif;
+  }
+
+  html[lang="my"] .font-display-mm {
+    font-family: "MM Nayone", "MM Noto Serif", Georgia, serif;
+    line-height: 1.52;
+    font-weight: 400;
+    padding-top: 0.08em;
+    padding-bottom: 0.08em;
+  }
+
+  /* Luxury Editorial Serif — Newsreader for EN, MM Noto Serif for MY (LH >= 1.75 safe) */
   .font-editorial {
-    font-family: "Newsreader", "Noto Sans Myanmar", Georgia, serif;
+    font-family: "Newsreader", "MM Noto Serif", Georgia, serif;
   }
 
   html[lang="my"] .font-editorial {
-    font-family: "Noto Sans Myanmar", "Newsreader", Georgia, serif;
-    line-height: 1.32;
+    font-family: "MM Noto Serif", "MM Padauk Book", Georgia, serif;
+    line-height: 1.72;
   }
 }
 
-/* Hide horizontal scrollbar on mobile filter chips while keeping smooth touch scroll */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -54,7 +120,6 @@
   scrollbar-width: none;
 }
 
-/* Subtle cinematic film grain for obsidian sections */
 .ambient-grid-dark {
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
@@ -63,11 +128,15 @@
 }
 
 .botanical-dots-dark {
-  background-image: radial-gradient(circle at center, rgba(212, 161, 62, 0.16) 1px, transparent 1px);
+  background-image: radial-gradient(circle at center, rgba(120, 200, 50, 0.16) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
 .radial-fade-mask {
   mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 38%, transparent 92%);
   -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 38%, transparent 92%);
+}
+
+.stage-perspective {
+  perspective: 1100px;
 }
