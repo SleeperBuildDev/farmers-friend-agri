@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #15803D;
+  --color-primary-deep: #12372A;
+  --color-secondary: #22C55E;
+  --color-accent: #A16207;
+  --color-gold: #C9932E;
+  --color-background: #F6F4EC;
+  --color-surface: #FCFBF7;
+  --color-sage: #EBF3EC;
+  --color-foreground: #12372A;
+  --color-muted-foreground: #475569;
+  --color-border: #D4E2D4;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Plus Jakarta Sans", "Noto Sans Myanmar", system-ui, sans-serif;
+  }
+
+  html[lang="my"] {
+    font-family: "Noto Sans Myanmar", "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  html[lang="my"] body {
+    line-height: 1.78;
+    letter-spacing: 0.005em;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  .font-editorial {
+    font-family: "Newsreader", "Noto Sans Myanmar", Georgia, serif;
+  }
+
+  html[lang="my"] .font-editorial {
+    font-family: "Noto Sans Myanmar", "Newsreader", Georgia, serif;
+    line-height: 1.38;
+  }
+}
+
+.botanical-dots {
+  background-image: radial-gradient(circle at center, rgba(21, 128, 61, 0.11) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.field-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(18, 55, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 55, 42, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
